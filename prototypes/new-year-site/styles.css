@@ -62,18 +62,17 @@ a { color: inherit; }
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-family: var(--display);
-  font-size: 19px;
-  line-height: 1;
+  display: block;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  line-height: 0;
 }
+.brand-mark svg { display: block; width: 100%; height: 100%; }
 
-.brand-text { display: grid; gap: 1px; }
+.brand-text { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
 .brand-text b {
   font-family: var(--display);
   font-size: 17px;
@@ -83,9 +82,10 @@ a { color: inherit; }
 .brand-text small {
   color: var(--muted);
   font-size: 9px;
-  letter-spacing: .18em;
+  letter-spacing: .16em;
   text-transform: uppercase;
 }
+.brand-divider { color: var(--gold); font-family: var(--display); font-size: 14px; line-height: 1; opacity: .85; }
 
 .head-note,
 .ny-head-note {
@@ -566,7 +566,7 @@ a { color: inherit; }
 }
 .brand--night { color: #f4efe6; }
 .brand--night .brand-text small { color: rgba(244, 239, 230, .55); }
-.brand--night .brand-mark { border-color: rgba(244, 239, 230, .5); }
+.brand--night .brand-divider { color: rgba(214, 178, 106, .85); }
 .ny-head-note { color: rgba(244, 239, 230, .48); }
 
 .ny-clearing {
@@ -914,6 +914,16 @@ a { color: inherit; }
 .success-actions .primary-btn { width: auto; }
 .activation__success .field { margin-bottom: 12px; }
 .activation__success textarea { font-size: 12px; line-height: 1.55; }
+.platform-credit {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+.platform-credit b { color: var(--ink); font-family: var(--display); font-size: 12px; font-weight: 400; }
 
 /* ---------- responsive ---------- */
 
