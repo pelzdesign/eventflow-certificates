@@ -73,5 +73,6 @@ python -m http.server 4173
 
 Связанные документы:
 
-- [Продуктовая спецификация](../docs/products/new-year-site-certificate.md)
-- [Шаблон оферты](../docs/products/new-year-site-certificate-offer.md)
+- [Продуктовая спецификация](../../docs/products/new-year-site/product.md)
+- [Логика](../../docs/products/new-year-site/logic.md)
+- [Шаблон оферты](../../docs/products/new-year-site/offer.md)
