@@ -1,0 +1,8 @@
+name = "eventflow-certificates"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "CERTIFICATES_DB"
+database_name = "eventflow-certificates-preview"
+database_id = "0a88858d-372b-45f5-a354-d2aa70344950"
