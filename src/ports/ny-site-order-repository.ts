@@ -1,6 +1,8 @@
 import type {
   ActivationInput,
   ActivationResult,
+  AdminOrder,
+  AdminProject,
   BaseOrder,
   Certificate,
   CertificateView,
@@ -27,6 +29,8 @@ export interface NySiteOrderRepositoryPort {
     termsVersion: string;
     activatedAt: string;
   }): Promise<ActivationResult>;
+  listAdminOrders(organizationId: string, limit: number): Promise<AdminOrder[]>;
+  listAdminProjects(organizationId: string, limit: number): Promise<AdminProject[]>;
 }
 
 export interface NySiteRuntimePorts {

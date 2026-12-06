@@ -1,0 +1,112 @@
+import { demoConfigurationReady, getDemoSession, htmlResponse } from "../api/_shared.js";
+import { nySiteOrganization, type NySiteEnv } from "../api/ny-site/_shared.js";
+
+interface PagesContext { request: Request; env: NySiteEnv }
+
+const PAGE = `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Сертификаты — админка</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4efe4;color:#1d211a;font:14px Arial,Helvetica,sans-serif}
+header{background:#153329;color:#f4efe4}
+.head{max-width:1180px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font:22px Georgia,serif;letter-spacing:.01em}.brand small{display:block;margin-top:4px;font:9px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c6a25c}
+.logout{border:1px solid rgba(244,239,228,.3);background:transparent;color:#f4efe4;border-radius:999px;padding:9px 15px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:30px 24px 60px}
+h1{font:400 36px Georgia,serif;margin:0 0 6px}h2{font:400 22px Georgia,serif;margin:0 0 16px}
+.muted{color:#6d6a5f;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:24px 0 30px}
+.stat{padding:15px;background:#fffdf7;border:1px solid #d7cbb6}
+.stat b{display:block;font:400 26px Georgia,serif}.stat span{display:block;margin-top:4px;color:#6d6a5f;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.panel{background:#fffdf7;border:1px solid #d7cbb6;padding:22px;margin-bottom:20px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;padding:0 10px 10px 0;color:#6d6a5f;font-size:9px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid #e3d8c3}
+td{padding:12px 10px 12px 0;border-bottom:1px solid #eee4d3;vertical-align:top;font-size:12px}
+td strong{display:block;font-size:13px;font-weight:600}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#ece4d4;color:#4a473f;font-size:9px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.badge.awaiting{background:#fff0cf;color:#7a5721}.badge.issued,.badge.viewed,.badge.channel_clicked{background:#e8efe7;color:#38543d}.badge.activated{background:#dfe7ff;color:#283e7a}.badge.queued{background:#ece4d4}
+button.action{border:0;background:#153329;color:#f4efe4;border-radius:4px;padding:8px 11px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+button.action:disabled{opacity:.5;cursor:default}
+a{color:#4f46e5}.link{display:inline-block;margin-top:5px;font-size:10px;word-break:break-all}
+.note{margin:0 0 20px;padding:12px 14px;border:1px solid #d7cbb6;background:#f8f2e6;color:#6d6a5f;font-size:11px;line-height:1.5}
+.empty{padding:26px;text-align:center;color:#6d6a5f}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.head{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}main{padding:22px 16px 40px}h1{font-size:30px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand">ПельцДизайн <small>сертификаты · админка</small></div><button class="logout" id="logout" type="button">Выйти</button></div></header>
+<main>
+  <h1>Новогодние сертификаты</h1>
+  <p class="muted">Заказы, выпуск, активация и очередь. Preview: оплата отмечается вручную.</p>
+  <div class="stats" id="stats"></div>
+  <p class="note">Оплата в этом Preview-режиме отмечается вручную кнопкой. В продакшене её заменит платёжный вебхук.</p>
+  <section class="panel"><h2>Заказы</h2><div id="orders"><div class="empty">Загрузка…</div></div></section>
+  <section class="panel"><h2>Проекты в очереди</h2><div id="projects"><div class="empty">Загрузка…</div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const labels={awaiting_payment:'ждёт оплаты',paid:'оплачен',issued:'сертификат выпущен',cancelled:'отменён',refunded:'возврат',draft:'черновик',viewed:'просмотрен',channel_clicked:'выбран канал',activated:'активирован',expired:'истёк',replaced:'заменён',queued:'в очереди',brief:'бриф',in_progress:'в работе',delivered:'сдан',case_pending:'кейс на согласовании',case_published:'кейс опубликован'};
+const projects={landing:'Лендинг',site:'Сайт',catalog:'Каталог + бот'};
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(value){return new Intl.NumberFormat('ru-RU').format(Math.round(value/100))+' ₽'}
+function date(value){return value?new Date(value).toLocaleDateString('ru-RU'):'—'}
+function badge(status){return '<span class="badge '+esc(status)+'">'+esc(labels[status]||status)+'</span>'}
+async function load(){
+  try{
+    const response=await fetch('/api/ny-site/admin/overview');
+    if(response.status===401){location.assign('/login');return}
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Не удалось загрузить');
+    renderStats(data.counts||{});
+    renderOrders(data.orders||[]);
+    renderProjects(data.projects||[]);
+  }catch(error){
+    $('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+    $('projects').innerHTML='';
+  }
+}
+function renderStats(c){
+  const items=[['Заказы',c.orders],['Ждут оплаты',c.awaitingPayment],['Выпущено',c.issued],['Активировано',c.activated],['Проекты',c.projects],['В очереди',c.queued]];
+  $('stats').innerHTML=items.map(([label,value])=>'<div class="stat"><b>'+Number(value||0)+'</b><span>'+esc(label)+'</span></div>').join('');
+}
+function renderOrders(rows){
+  if(!rows.length){$('orders').innerHTML='<div class="empty">Заказов пока нет</div>';return}
+  $('orders').innerHTML='<table><thead><tr><th>Дата</th><th>Покупатель</th><th>Получатель</th><th>Пакет</th><th>Сумма</th><th>Заказ</th><th>Сертификат</th><th></th></tr></thead><tbody>'+rows.map(order=>{
+    const link=order.publicToken?location.origin+'/ny-site/gift/'+encodeURIComponent(order.publicToken):'';
+    return '<tr><td>'+date(order.createdAt)+'</td><td><strong>'+esc(order.buyerName)+'</strong>'+esc(order.buyerEmail)+'</td><td>'+esc(order.recipientName)+'</td><td>'+esc(projects[order.packageCode]||order.packageCode)+'<br><span class="muted">'+money(order.packageValueMinor)+'</span></td><td>'+money(order.amountMinor)+'</td><td>'+badge(order.status)+'</td><td>'+(order.certificateStatus?badge(order.certificateStatus):'—')+(order.certificateCode?'<br><span class="muted">'+esc(order.certificateCode)+'</span>':'')+(link?'<br><a class="link" href="'+esc(link)+'" target="_blank" rel="noopener">ссылка</a>':'')+'</td><td>'+(order.status==='awaiting_payment'?'<button class="action" data-pay="'+esc(order.id)+'">Оплата</button>':'')+'</td></tr>';
+  }).join('')+'</tbody></table>';
+  document.querySelectorAll('[data-pay]').forEach(button=>button.addEventListener('click',()=>markPaid(button.dataset.pay,button)));
+}
+function renderProjects(rows){
+  if(!rows.length){$('projects').innerHTML='<div class="empty">Активированных проектов пока нет</div>';return}
+  $('projects').innerHTML='<table><thead><tr><th>Сертификат</th><th>Получатель</th><th>Пакет</th><th>Тип</th><th>Материалы</th><th>Статус</th><th>Очередь</th></tr></thead><tbody>'+rows.map(project=>'<tr><td>'+esc(project.certificateCode)+'</td><td>'+esc(project.recipientName)+'</td><td>'+esc(projects[project.packageCode]||project.packageCode)+'</td><td>'+esc(project.projectType||'—')+'</td><td>'+esc(project.materialsStatus||'—')+'</td><td>'+badge(project.status)+'</td><td>'+Number(project.queuePosition||0)+'</td></tr>').join('')+'</tbody></table>';
+}
+async function markPaid(id,button){
+  if(!confirm('Отметить оплату и выпустить сертификат?'))return;
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/ny-site/orders/'+encodeURIComponent(id)+'/mark-paid',{method:'POST'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Не удалось отметить оплату');
+    await load();
+  }catch(error){alert(error.message);button.disabled=false}
+}
+$('logout').addEventListener('click',async()=>{await fetch('/api/auth/logout',{method:'POST'});location.assign('/login')});
+load();
+</script>
+</body>
+</html>`;
+
+export async function onRequestGet(context: PagesContext): Promise<Response> {
+  const session = await getDemoSession(context.request, context.env);
+  if (!demoConfigurationReady(context.env) || !session || !nySiteOrganization(context.env)) {
+    return Response.redirect(new URL("/login?next=/admin/ny-site", context.request.url).toString(), 302);
+  }
+  return htmlResponse(PAGE);
+}

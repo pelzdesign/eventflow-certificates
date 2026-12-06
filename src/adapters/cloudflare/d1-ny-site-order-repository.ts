@@ -1,6 +1,8 @@
 import type {
   ActivationInput,
   ActivationResult,
+  AdminOrder,
+  AdminProject,
   BaseOrder,
   Certificate,
   CertificateStatus,
@@ -49,6 +51,35 @@ interface OrderRow {
   remind_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+interface AdminOrderRow {
+  id: string;
+  buyer_name: string;
+  buyer_email: string;
+  recipient_name: string;
+  package_code: string;
+  package_value_minor: number;
+  amount_minor: number;
+  status: string;
+  created_at: string;
+  certificate_code: string | null;
+  certificate_status: string | null;
+  public_token: string | null;
+}
+
+interface AdminProjectRow {
+  id: string;
+  certificate_code: string;
+  recipient_name: string;
+  package_code: string;
+  project_type: string | null;
+  materials_status: string | null;
+  status: string;
+  queue_position: number;
+  start_window_start: string | null;
+  start_window_end: string | null;
+  created_at: string;
 }
 
 interface ProjectRow {
@@ -390,6 +421,62 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       },
       project,
     };
+  }
+
+  async listAdminOrders(organizationId: string, limit: number): Promise<AdminOrder[]> {
+    const rows = await this.database.prepare(`
+      SELECT o.id, o.buyer_name, o.buyer_email, o.recipient_name, o.package_code,
+             o.package_value_minor, o.amount_minor, o.status, o.created_at,
+             c.code AS certificate_code, c.status AS certificate_status, c.public_token
+      FROM ny_site_orders o
+      LEFT JOIN ny_site_certificates c ON c.order_id = o.id
+      WHERE o.organization_id = ? AND o.kind = 'base'
+      ORDER BY o.created_at DESC, o.id DESC
+      LIMIT ?
+    `).bind(organizationId, Math.min(Math.max(Math.trunc(limit), 1), 200)).all<AdminOrderRow>();
+
+    return (rows.results ?? []).map((row) => ({
+      id: row.id,
+      buyerName: row.buyer_name,
+      buyerEmail: row.buyer_email,
+      recipientName: row.recipient_name,
+      packageCode: row.package_code as PackageCode,
+      amountMinor: row.amount_minor,
+      packageValueMinor: row.package_value_minor,
+      status: row.status as BaseOrder["status"],
+      createdAt: row.created_at,
+      ...(row.certificate_code === null ? {} : { certificateCode: row.certificate_code }),
+      ...(row.certificate_status === null ? {} : { certificateStatus: row.certificate_status as CertificateStatus }),
+      ...(row.public_token === null ? {} : { publicToken: row.public_token }),
+    }));
+  }
+
+  async listAdminProjects(organizationId: string, limit: number): Promise<AdminProject[]> {
+    const rows = await this.database.prepare(`
+      SELECT p.id, c.code AS certificate_code, o.recipient_name, c.package_code,
+             p.project_type, p.materials_status, p.status, p.queue_position,
+             p.start_window_start, p.start_window_end, p.created_at
+      FROM ny_site_projects p
+      JOIN ny_site_certificates c ON c.id = p.certificate_id
+      JOIN ny_site_orders o ON o.id = c.order_id
+      WHERE p.organization_id = ?
+      ORDER BY p.created_at DESC, p.id DESC
+      LIMIT ?
+    `).bind(organizationId, Math.min(Math.max(Math.trunc(limit), 1), 200)).all<AdminProjectRow>();
+
+    return (rows.results ?? []).map((row) => ({
+      id: row.id,
+      certificateCode: row.certificate_code,
+      recipientName: row.recipient_name,
+      packageCode: row.package_code as PackageCode,
+      ...(row.project_type === null ? {} : { projectType: row.project_type as ProjectType }),
+      ...(row.materials_status === null ? {} : { materialsStatus: row.materials_status as MaterialsStatus }),
+      status: row.status as ProjectStatus,
+      queuePosition: row.queue_position,
+      ...(row.start_window_start === null ? {} : { startWindowStart: row.start_window_start }),
+      ...(row.start_window_end === null ? {} : { startWindowEnd: row.start_window_end }),
+      createdAt: row.created_at,
+    }));
   }
 
   private consentStatement(certificateId: string, documentCode: "offer" | "case_open" | "case_anonymous", version: string, acceptedAt: string): D1Statement {

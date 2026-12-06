@@ -127,6 +127,35 @@ export interface ActivationResult {
   project: Project;
 }
 
+export interface AdminOrder {
+  id: string;
+  buyerName: string;
+  buyerEmail: string;
+  recipientName: string;
+  packageCode: PackageCode;
+  amountMinor: number;
+  packageValueMinor: number;
+  status: OrderStatus;
+  createdAt: string;
+  certificateCode?: string;
+  certificateStatus?: CertificateStatus;
+  publicToken?: string;
+}
+
+export interface AdminProject {
+  id: string;
+  certificateCode: string;
+  recipientName: string;
+  packageCode: PackageCode;
+  projectType?: ProjectType;
+  materialsStatus?: MaterialsStatus;
+  status: ProjectStatus;
+  queuePosition: number;
+  startWindowStart?: string;
+  startWindowEnd?: string;
+  createdAt: string;
+}
+
 export interface NewCertificateRecord {
   orderId: string;
   publicToken: string;
