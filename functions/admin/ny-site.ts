@@ -49,10 +49,11 @@ a{color:#4f46e5}.link{display:inline-block;margin-top:5px;font-size:10px;word-br
   <section class="panel"><h2>Заказы</h2><div id="orders"><div class="empty">Загрузка…</div></div></section>
   <section class="panel"><h2>Проекты в очереди</h2><div id="projects"><div class="empty">Загрузка…</div></div></section>
   <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><h2 style="margin:0">Напоминания покупателю</h2><button class="action" id="run-reminders" type="button">Отправить готовые</button></div><div id="reminders"><div class="empty">Загрузка…</div></div></section>
+  <section class="panel"><h2>Кейсы</h2><div id="cases"><div class="empty">Загрузка…</div></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const labels={awaiting_payment:'ждёт оплаты',paid:'оплачен',issued:'сертификат выпущен',cancelled:'отменён',refunded:'возврат',draft:'черновик',viewed:'просмотрен',channel_clicked:'выбран канал',activated:'активирован',expired:'истёк',replaced:'заменён',queued:'в очереди',brief:'бриф',in_progress:'в работе',delivered:'сдан',case_pending:'кейс на согласовании',case_published:'кейс опубликован',pending:'ожидает',sent:'отправлено',skipped:'пропущено',failed:'ошибка'};
+const labels={awaiting_payment:'ждёт оплаты',paid:'оплачен',issued:'сертификат выпущен',cancelled:'отменён',refunded:'возврат',draft:'черновик',viewed:'просмотрен',channel_clicked:'выбран канал',activated:'активирован',expired:'истёк',replaced:'заменён',queued:'в очереди',brief:'бриф',in_progress:'в работе',delivered:'сдан',case_pending:'кейс на согласовании',case_published:'кейс опубликован',approved:'согласован',declined:'отклонён',published:'опубликован',pending_approval:'на согласовании',pending:'ожидает',sent:'отправлено',skipped:'пропущено',failed:'ошибка'};
 const reminderLabels={buyer_day_3:'через 3 дня',buyer_day_10:'через 10 дней',buyer_day_30:'через 30 дней'};
 const projects={landing:'Лендинг',site:'Сайт',catalog:'Каталог + бот'};
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -69,13 +70,14 @@ async function load(){
     renderOrders(data.orders||[]);
     renderProjects(data.projects||[]);
     renderReminders(data.reminders||[]);
+    renderCases(data.cases||[]);
   }catch(error){
     $('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';
     $('projects').innerHTML='';
   }
 }
 function renderStats(c){
-  const items=[['Заказы',c.orders],['Ждут оплаты',c.awaitingPayment],['Выпущено',c.issued],['Активировано',c.activated],['Проекты',c.projects],['В очереди',c.queued],['Напоминания',c.remindersDue]];
+  const items=[['Заказы',c.orders],['Ждут оплаты',c.awaitingPayment],['Выпущено',c.issued],['Активировано',c.activated],['Проекты',c.projects],['В очереди',c.queued],['Напоминания',c.remindersDue],['Кейсы',c.cases]];
   $('stats').innerHTML=items.map(([label,value])=>'<div class="stat"><b>'+Number(value||0)+'</b><span>'+esc(label)+'</span></div>').join('');
 }
 function renderOrders(rows){
@@ -90,13 +92,45 @@ function renderOrders(rows){
 }
 function renderProjects(rows){
   if(!rows.length){$('projects').innerHTML='<div class="empty">Активированных проектов пока нет</div>';return}
-  $('projects').innerHTML='<table><thead><tr><th>Сертификат</th><th>Получатель</th><th>Пакет</th><th>Тип</th><th>Материалы</th><th>Статус</th><th>Очередь</th><th>Окно</th><th></th></tr></thead><tbody>'+rows.map(project=>'<tr><td>'+esc(project.certificateCode)+'</td><td>'+esc(project.recipientName)+'</td><td>'+esc(projects[project.packageCode]||project.packageCode)+'</td><td>'+esc(project.projectType||'—')+'</td><td>'+esc(project.materialsStatus||'—')+'</td><td>'+badge(project.status)+'</td><td>'+Number(project.queuePosition||0)+'</td><td>'+date(project.startWindowStart)+' — '+date(project.startWindowEnd)+'</td><td><button class="action" data-schedule="'+esc(project.id)+'">Планировать</button></td></tr>').join('')+'</tbody></table>';
+  $('projects').innerHTML='<table><thead><tr><th>Сертификат</th><th>Получатель</th><th>Пакет</th><th>Тип</th><th>Материалы</th><th>Статус</th><th>Очередь</th><th>Окно</th><th></th></tr></thead><tbody>'+rows.map(project=>'<tr><td>'+esc(project.certificateCode)+'</td><td>'+esc(project.recipientName)+'</td><td>'+esc(projects[project.packageCode]||project.packageCode)+'</td><td>'+esc(project.projectType||'—')+'</td><td>'+esc(project.materialsStatus||'—')+'</td><td>'+badge(project.status)+'</td><td>'+Number(project.queuePosition||0)+'</td><td>'+date(project.startWindowStart)+' — '+date(project.startWindowEnd)+'</td><td><button class="action" data-schedule="'+esc(project.id)+'">Планировать</button>'+(project.status==='delivered'?' <button class="action" data-case-project="'+esc(project.id)+'">Кейс</button>':'')+'</td></tr>').join('')+'</tbody></table>';
   document.querySelectorAll('[data-schedule]').forEach(button=>button.addEventListener('click',()=>schedule(button.dataset.schedule,button)));
+  document.querySelectorAll('[data-case-project]').forEach(button=>button.addEventListener('click',()=>createCase(button.dataset.caseProject,button)));
 }
 }
 function renderReminders(rows){
   if(!rows.length){$('reminders').innerHTML='<div class="empty">Напоминаний пока нет</div>';return}
   $('reminders').innerHTML='<table><thead><tr><th>Когда</th><th>Покупатель</th><th>Получатель</th><th>Тип</th><th>Статус</th><th>Сертификат</th></tr></thead><tbody>'+rows.map(reminder=>'<tr><td>'+date(reminder.scheduledAt)+'</td><td>'+esc(reminder.buyerName)+'<br><span class="muted">'+esc(reminder.buyerEmail)+'</span></td><td>'+esc(reminder.recipientName)+'</td><td>'+esc(reminderLabels[reminder.kind]||reminder.kind)+'</td><td>'+badge(reminder.status)+'</td><td>'+esc(reminder.certificateCode||'—')+'</td></tr>').join('')+'</tbody></table>';
+}
+function renderCases(rows){
+  if(!rows.length){$('cases').innerHTML='<div class="empty">Кейсов пока нет. Создайте его из сданного проекта.</div>';return}
+  $('cases').innerHTML='<table><thead><tr><th>Сертификат</th><th>Получатель</th><th>Тип</th><th>Статус</th><th>Заголовок</th><th></th></tr></thead><tbody>'+rows.map(item=>'<tr><td>'+esc(item.certificateCode)+'</td><td>'+esc(item.recipientName)+'</td><td>'+esc(item.type==='open'?'открытый':'анонимный')+'</td><td>'+badge(item.status)+'</td><td>'+esc(item.title||'—')+(item.publishedUrl?'<br><a class="link" href="'+esc(item.publishedUrl)+'" target="_blank" rel="noopener">открыть</a>':'')+'</td><td>'+(item.status==='draft'||item.status==='pending_approval'?'<button class="action" data-case-approve="'+esc(item.id)+'">Согласовать</button>':'')+(item.status==='approved'?'<button class="action" data-case-publish="'+esc(item.id)+'">Опубликовать</button>':'')+(item.status!=='published'&&item.status!=='declined'?' <button class="action" data-case-decline="'+esc(item.id)+'">Отклонить</button>':'')+'</td></tr>').join('')+'</tbody></table>';
+  document.querySelectorAll('[data-case-approve]').forEach(button=>button.addEventListener('click',()=>updateCase(button.dataset.caseApprove,'approved',button)));
+  document.querySelectorAll('[data-case-publish]').forEach(button=>button.addEventListener('click',()=>updateCase(button.dataset.casePublish,'published',button)));
+  document.querySelectorAll('[data-case-decline]').forEach(button=>button.addEventListener('click',()=>updateCase(button.dataset.caseDecline,'declined',button)));
+}
+async function createCase(projectId,button){
+  const title=prompt('Заголовок кейса'); if(title===null)return;
+  const summary=prompt('Короткое описание'); if(summary===null)return;
+  const type=prompt('Тип: open или anonymous','open'); if(type===null)return;
+  const url=prompt('Ссылка на кейс, если уже есть',''); if(url===null)return;
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/ny-site/admin/cases',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId,type:type==='anonymous'?'anonymous':'open',title:title||'Кейс',summary:summary||'',publishedUrl:url||undefined})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error==='CASE_CONSENT_REQUIRED'?'Нет согласия на кейс или тип не совпадает.':'Не удалось создать кейс');
+    await load();
+  }catch(error){alert(error.message);button.disabled=false}
+}
+async function updateCase(id,status,button){
+  let url;
+  if(status==='published'){url=prompt('Ссылка на опубликованный кейс'); if(url===null)return;}
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/ny-site/admin/cases/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,publishedUrl:url||undefined})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Не удалось изменить кейс');
+    await load();
+  }catch(error){alert(error.message);button.disabled=false}
 }
 async function runReminders(){
   const button=$('run-reminders');

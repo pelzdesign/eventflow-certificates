@@ -159,6 +159,21 @@ export interface AdminProject {
 export type ReminderKind = "buyer_day_3" | "buyer_day_10" | "buyer_day_30";
 export type ReminderStatus = "pending" | "sent" | "skipped" | "failed";
 
+export type CaseStatus = "draft" | "pending_approval" | "approved" | "published" | "declined";
+
+export interface AdminCase {
+  id: string;
+  projectId: string;
+  certificateCode: string;
+  recipientName: string;
+  type: "open" | "anonymous";
+  status: CaseStatus;
+  title?: string;
+  summary?: string;
+  publishedUrl?: string;
+  createdAt: string;
+}
+
 export interface AdminReminder {
   id: string;
   orderId: string;

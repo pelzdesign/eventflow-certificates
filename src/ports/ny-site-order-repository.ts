@@ -1,9 +1,11 @@
 import type {
   ActivationInput,
   ActivationResult,
+  AdminCase,
   AdminOrder,
   AdminProject,
   AdminReminder,
+  CaseStatus,
   BaseOrder,
   Certificate,
   CertificateView,
@@ -57,6 +59,27 @@ export interface NySiteOrderRepositoryPort {
     status: "sent" | "failed";
     sentAt: string;
   }): Promise<void>;
+  listAdminCases(organizationId: string, limit: number): Promise<AdminCase[]>;
+  createCase(input: {
+    projectId: string;
+    organizationId: string;
+    actorId: string;
+    type: "open" | "anonymous";
+    title: string;
+    summary: string;
+    publishedUrl?: string;
+    createdAt: string;
+  }): Promise<AdminCase>;
+  updateCase(input: {
+    caseId: string;
+    organizationId: string;
+    actorId: string;
+    status: CaseStatus;
+    title?: string;
+    summary?: string;
+    publishedUrl?: string;
+    updatedAt: string;
+  }): Promise<AdminCase>;
 }
 
 export interface NySiteRuntimePorts {

@@ -1,10 +1,12 @@
 import type {
   ActivationInput,
   ActivationResult,
+  AdminCase,
   AdminOrder,
   AdminProject,
   AdminReminder,
   BaseOrder,
+  CaseStatus,
   Certificate,
   CertificateStatus,
   CertificateView,
@@ -67,6 +69,19 @@ interface AdminOrderRow {
   certificate_code: string | null;
   certificate_status: string | null;
   public_token: string | null;
+}
+
+interface AdminCaseRow {
+  id: string;
+  project_id: string;
+  certificate_code: string;
+  recipient_name: string;
+  type: string;
+  status: string;
+  title: string | null;
+  summary: string | null;
+  published_url: string | null;
+  created_at: string;
 }
 
 interface AdminReminderRow {
@@ -653,6 +668,159 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
     if ((result.meta?.changes ?? 0) === 0) throw new Error("REMINDER_NOT_FOUND");
   }
 
+  async listAdminCases(organizationId: string, limit: number): Promise<AdminCase[]> {
+    const rows = await this.database.prepare(`
+      SELECT k.id, k.project_id, c.code AS certificate_code, o.recipient_name,
+             k.type, k.status, k.title, k.summary, k.published_url, k.created_at
+      FROM ny_site_cases k
+      JOIN ny_site_projects p ON p.id = k.project_id
+      JOIN ny_site_certificates c ON c.id = p.certificate_id
+      JOIN ny_site_orders o ON o.id = c.order_id
+      WHERE p.organization_id = ?
+      ORDER BY k.created_at DESC, k.id DESC
+      LIMIT ?
+    `).bind(organizationId, Math.min(Math.max(Math.trunc(limit), 1), 200)).all<AdminCaseRow>();
+    return (rows.results ?? []).map(mapAdminCase);
+  }
+
+  async createCase(input: {
+    projectId: string;
+    organizationId: string;
+    actorId: string;
+    type: "open" | "anonymous";
+    title: string;
+    summary: string;
+    publishedUrl?: string;
+    createdAt: string;
+  }): Promise<AdminCase> {
+    const project = await this.database.prepare(`
+      SELECT p.id, p.status AS project_status, p.certificate_id,
+             c.case_consent, c.code AS certificate_code, o.recipient_name
+      FROM ny_site_projects p
+      JOIN ny_site_certificates c ON c.id = p.certificate_id
+      JOIN ny_site_orders o ON o.id = c.order_id
+      WHERE p.id = ? AND p.organization_id = ?
+      LIMIT 1
+    `).bind(input.projectId, input.organizationId).first<{
+      id: string;
+      project_status: string;
+      certificate_id: string;
+      case_consent: string;
+      certificate_code: string;
+      recipient_name: string;
+    }>();
+    if (!project) throw new Error("PROJECT_NOT_FOUND");
+    if (project.project_status !== "delivered") throw new Error("PROJECT_NOT_DELIVERED");
+    if (project.case_consent !== input.type) throw new Error("CASE_CONSENT_REQUIRED");
+
+    const consent = await this.database.prepare(`
+      SELECT id FROM ny_site_consents
+      WHERE certificate_id = ? AND document_code = ?
+      ORDER BY accepted_at DESC LIMIT 1
+    `).bind(project.certificate_id, input.type === "open" ? "case_open" : "case_anonymous").first<{ id: string }>();
+    if (!consent) throw new Error("CASE_CONSENT_REQUIRED");
+
+    const caseId = crypto.randomUUID();
+    const insert = this.database.prepare(`
+      INSERT INTO ny_site_cases (
+        id, project_id, consent_id, type, status, title, summary, published_url, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?)
+    `).bind(
+      caseId,
+      input.projectId,
+      consent.id,
+      input.type,
+      input.title,
+      input.summary,
+      input.publishedUrl ?? null,
+      input.createdAt,
+      input.createdAt,
+    );
+    const audit = this.auditStatement(
+      input.organizationId,
+      input.actorId,
+      "case_create",
+      "case",
+      caseId,
+      null,
+      "draft",
+      JSON.stringify({ projectId: input.projectId, type: input.type }),
+      input.createdAt,
+    );
+    await this.runTogether([insert, audit]);
+    const created = await this.findAdminCaseById(caseId, input.organizationId);
+    if (!created) throw new Error("CASE_NOT_FOUND");
+    return created;
+  }
+
+  async updateCase(input: {
+    caseId: string;
+    organizationId: string;
+    actorId: string;
+    status: CaseStatus;
+    title?: string;
+    summary?: string;
+    publishedUrl?: string;
+    updatedAt: string;
+  }): Promise<AdminCase> {
+    const current = await this.findAdminCaseById(input.caseId, input.organizationId);
+    if (!current) throw new Error("CASE_NOT_FOUND");
+    assertCaseTransition(current.status, input.status);
+    if (input.status === "published" && !(input.publishedUrl ?? current.publishedUrl)) {
+      throw new Error("CASE_URL_REQUIRED");
+    }
+
+    const approvedAt = input.status === "approved" ? input.updatedAt : null;
+    const publishedAt = input.status === "published" ? input.updatedAt : null;
+    const update = this.database.prepare(`
+      UPDATE ny_site_cases
+      SET status = ?, title = COALESCE(?, title), summary = COALESCE(?, summary),
+          published_url = COALESCE(?, published_url),
+          approved_at = COALESCE(?, approved_at),
+          published_at = COALESCE(?, published_at),
+          updated_at = ?
+      WHERE id = ?
+    `).bind(
+      input.status,
+      input.title ?? null,
+      input.summary ?? null,
+      input.publishedUrl ?? null,
+      approvedAt,
+      publishedAt,
+      input.updatedAt,
+      input.caseId,
+    );
+    const audit = this.auditStatement(
+      input.organizationId,
+      input.actorId,
+      "case_status",
+      "case",
+      input.caseId,
+      current.status,
+      input.status,
+      JSON.stringify({ title: input.title ?? current.title ?? null }),
+      input.updatedAt,
+    );
+    await this.runTogether([update, audit]);
+    const updated = await this.findAdminCaseById(input.caseId, input.organizationId);
+    if (!updated) throw new Error("CASE_NOT_FOUND");
+    return updated;
+  }
+
+  private async findAdminCaseById(caseId: string, organizationId: string): Promise<AdminCase | null> {
+    const row = await this.database.prepare(`
+      SELECT k.id, k.project_id, c.code AS certificate_code, o.recipient_name,
+             k.type, k.status, k.title, k.summary, k.published_url, k.created_at
+      FROM ny_site_cases k
+      JOIN ny_site_projects p ON p.id = k.project_id
+      JOIN ny_site_certificates c ON c.id = p.certificate_id
+      JOIN ny_site_orders o ON o.id = c.order_id
+      WHERE k.id = ? AND p.organization_id = ?
+      LIMIT 1
+    `).bind(caseId, organizationId).first<AdminCaseRow>();
+    return row ? mapAdminCase(row) : null;
+  }
+
   private reminderStatement(orderId: string, kind: "buyer_day_3" | "buyer_day_10" | "buyer_day_30", scheduledAt: string): D1Statement {
     return this.database.prepare(`
       INSERT INTO ny_site_reminders (id, order_id, kind, scheduled_at, status, channel)
@@ -737,6 +905,30 @@ function mapOrder(row: OrderRow): BaseOrder {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+function mapAdminCase(row: AdminCaseRow): AdminCase {
+  return {
+    id: row.id,
+    projectId: row.project_id,
+    certificateCode: row.certificate_code,
+    recipientName: row.recipient_name,
+    type: row.type as AdminCase["type"],
+    status: row.status as CaseStatus,
+    ...(row.title === null ? {} : { title: row.title }),
+    ...(row.summary === null ? {} : { summary: row.summary }),
+    ...(row.published_url === null ? {} : { publishedUrl: row.published_url }),
+    createdAt: row.created_at,
+  };
+}
+
+function assertCaseTransition(from: CaseStatus, to: CaseStatus): void {
+  if (from === "published") throw new Error("CASE_ALREADY_PUBLISHED");
+  if (from === "declined") throw new Error("CASE_DECLINED");
+  if (to === "published" && from !== "approved") throw new Error("CASE_NOT_APPROVED");
+  if (to === "approved" && from !== "draft" && from !== "pending_approval") throw new Error("CASE_TRANSITION_NOT_ALLOWED");
+  if (to === "pending_approval" && from !== "draft") throw new Error("CASE_TRANSITION_NOT_ALLOWED");
+  if (to === "declined" && from !== "draft" && from !== "pending_approval") throw new Error("CASE_TRANSITION_NOT_ALLOWED");
 }
 
 function addDays(iso: string, days: number): string {
