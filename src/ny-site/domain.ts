@@ -156,6 +156,25 @@ export interface AdminProject {
   createdAt: string;
 }
 
+export type ReminderKind = "buyer_day_3" | "buyer_day_10" | "buyer_day_30";
+export type ReminderStatus = "pending" | "sent" | "skipped" | "failed";
+
+export interface AdminReminder {
+  id: string;
+  orderId: string;
+  kind: ReminderKind;
+  scheduledAt: string;
+  sentAt?: string;
+  status: ReminderStatus;
+  buyerName: string;
+  buyerEmail: string;
+  recipientName: string;
+  packageCode: PackageCode;
+  certificateCode?: string;
+  publicToken?: string;
+  certificateStatus?: CertificateStatus;
+}
+
 export interface NewCertificateRecord {
   orderId: string;
   publicToken: string;

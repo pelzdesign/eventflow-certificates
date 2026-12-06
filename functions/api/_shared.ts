@@ -5,6 +5,9 @@ export interface CertificatesEnv {
   CERTIFICATES_DB:D1DatabasePort; DEMO_USER_ID?:string; DEMO_ORGANIZATION_ID?:string;
   DEMO_LOGIN_USERNAME?:string; DEMO_LOGIN_PASSWORD?:string;
   NY_SITE_ORGANIZATION_ID?:string;
+  NY_SITE_FROM_EMAIL?:string;
+  NY_SITE_PUBLIC_URL?:string;
+  RESEND_API_KEY?:string;
 }
 export function sessionStore(env:CertificatesEnv):D1DemoSessionStore{return new D1DemoSessionStore(env.CERTIFICATES_DB);}
 export async function getDemoSession(request:Request,env:CertificatesEnv):Promise<DemoSessionRecord|null>{

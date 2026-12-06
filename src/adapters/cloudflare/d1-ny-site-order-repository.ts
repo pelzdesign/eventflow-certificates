@@ -3,6 +3,7 @@ import type {
   ActivationResult,
   AdminOrder,
   AdminProject,
+  AdminReminder,
   BaseOrder,
   Certificate,
   CertificateStatus,
@@ -66,6 +67,22 @@ interface AdminOrderRow {
   certificate_code: string | null;
   certificate_status: string | null;
   public_token: string | null;
+}
+
+interface AdminReminderRow {
+  id: string;
+  order_id: string;
+  kind: string;
+  scheduled_at: string;
+  sent_at: string | null;
+  status: string;
+  buyer_name: string;
+  buyer_email: string;
+  recipient_name: string;
+  package_code: string;
+  certificate_code: string | null;
+  public_token: string | null;
+  certificate_status: string | null;
 }
 
 interface AdminProjectRow {
@@ -248,7 +265,12 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       "UPDATE ny_site_orders SET status = 'issued', updated_at = ? WHERE id = ? AND status = 'paid'",
     ).bind(input.updatedAt, input.orderId);
 
-    const results = await this.runTogether([insert, update]);
+    const reminders = ([3, 10, 30] as const).map((days) => this.reminderStatement(
+      input.orderId,
+      `buyer_day_${days}` as const,
+      addDays(input.issuedAt, days),
+    ));
+    const results = await this.runTogether([insert, update, ...reminders]);
     const updateResult = results[1];
     if (updateResult && (updateResult.meta?.changes ?? 0) === 0) {
       throw new Error("ORDER_NOT_PAID");
@@ -396,8 +418,11 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
         input.activatedAt,
       ));
     }
+    const skipReminders = this.database.prepare(
+      "UPDATE ny_site_reminders SET status = 'skipped' WHERE order_id = ? AND status = 'pending'",
+    ).bind(input.certificate.orderId);
     const event = this.eventStatement(input.certificate.id, input.certificate.orderId, "activated", input.activation.channel, input.activatedAt);
-    const results = await this.runTogether([update, insertProject, ...consentStatements, event]);
+    const results = await this.runTogether([update, insertProject, ...consentStatements, skipReminders, event]);
     if ((results[0]?.meta?.changes ?? 0) === 0) {
       const existing = await this.findProjectByCertificateId(input.certificate.id);
       if (existing) {
@@ -582,6 +607,59 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
     return row ? mapAdminProject(row) : null;
   }
 
+  async listAdminReminders(organizationId: string, limit: number): Promise<AdminReminder[]> {
+    const rows = await this.database.prepare(`
+      SELECT r.id, r.order_id, r.kind, r.scheduled_at, r.sent_at, r.status,
+             o.buyer_name, o.buyer_email, o.recipient_name, o.package_code,
+             c.code AS certificate_code, c.public_token, c.status AS certificate_status
+      FROM ny_site_reminders r
+      JOIN ny_site_orders o ON o.id = r.order_id
+      LEFT JOIN ny_site_certificates c ON c.order_id = r.order_id
+      WHERE o.organization_id = ?
+      ORDER BY r.scheduled_at ASC, r.id ASC
+      LIMIT ?
+    `).bind(organizationId, Math.min(Math.max(Math.trunc(limit), 1), 200)).all<AdminReminderRow>();
+
+    return (rows.results ?? []).map((row) => ({
+      id: row.id,
+      orderId: row.order_id,
+      kind: row.kind as AdminReminder["kind"],
+      scheduledAt: row.scheduled_at,
+      ...(row.sent_at === null ? {} : { sentAt: row.sent_at }),
+      status: row.status as AdminReminder["status"],
+      buyerName: row.buyer_name,
+      buyerEmail: row.buyer_email,
+      recipientName: row.recipient_name,
+      packageCode: row.package_code as PackageCode,
+      ...(row.certificate_code === null ? {} : { certificateCode: row.certificate_code }),
+      ...(row.public_token === null ? {} : { publicToken: row.public_token }),
+      ...(row.certificate_status === null ? {} : { certificateStatus: row.certificate_status as CertificateStatus }),
+    }));
+  }
+
+  async markReminderSent(input: {
+    reminderId: string;
+    organizationId: string;
+    status: "sent" | "failed";
+    sentAt: string;
+  }): Promise<void> {
+    const result = await this.database.prepare(`
+      UPDATE ny_site_reminders
+      SET status = ?, sent_at = ?
+      WHERE id = ? AND order_id IN (
+        SELECT id FROM ny_site_orders WHERE organization_id = ?
+      )
+    `).bind(input.status, input.sentAt, input.reminderId, input.organizationId).run();
+    if ((result.meta?.changes ?? 0) === 0) throw new Error("REMINDER_NOT_FOUND");
+  }
+
+  private reminderStatement(orderId: string, kind: "buyer_day_3" | "buyer_day_10" | "buyer_day_30", scheduledAt: string): D1Statement {
+    return this.database.prepare(`
+      INSERT INTO ny_site_reminders (id, order_id, kind, scheduled_at, status, channel)
+      VALUES (?, ?, ?, ?, 'pending', 'email')
+    `).bind(crypto.randomUUID(), orderId, kind, scheduledAt);
+  }
+
   private auditStatement(
     organizationId: string,
     actorId: string,
@@ -659,6 +737,12 @@ function mapOrder(row: OrderRow): BaseOrder {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+function addDays(iso: string, days: number): string {
+  const date = new Date(iso);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString();
 }
 
 function mapAdminProject(row: AdminProjectRow): AdminProject {

@@ -3,6 +3,7 @@ import type {
   ActivationResult,
   AdminOrder,
   AdminProject,
+  AdminReminder,
   BaseOrder,
   Certificate,
   CertificateView,
@@ -49,6 +50,13 @@ export interface NySiteOrderRepositoryPort {
     startWindowEnd?: string | null;
     updatedAt: string;
   }): Promise<AdminProject>;
+  listAdminReminders(organizationId: string, limit: number): Promise<AdminReminder[]>;
+  markReminderSent(input: {
+    reminderId: string;
+    organizationId: string;
+    status: "sent" | "failed";
+    sentAt: string;
+  }): Promise<void>;
 }
 
 export interface NySiteRuntimePorts {

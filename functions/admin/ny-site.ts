@@ -20,7 +20,7 @@ header{background:#153329;color:#f4efe4}
 main{max-width:1180px;margin:0 auto;padding:30px 24px 60px}
 h1{font:400 36px Georgia,serif;margin:0 0 6px}h2{font:400 22px Georgia,serif;margin:0 0 16px}
 .muted{color:#6d6a5f;font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:24px 0 30px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0 30px}
 .stat{padding:15px;background:#fffdf7;border:1px solid #d7cbb6}
 .stat b{display:block;font:400 26px Georgia,serif}.stat span{display:block;margin-top:4px;color:#6d6a5f;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 .panel{background:#fffdf7;border:1px solid #d7cbb6;padding:22px;margin-bottom:20px;overflow:auto}
@@ -48,10 +48,12 @@ a{color:#4f46e5}.link{display:inline-block;margin-top:5px;font-size:10px;word-br
   <p class="note">Оплата в этом Preview-режиме отмечается вручную кнопкой. В продакшене её заменит платёжный вебхук.</p>
   <section class="panel"><h2>Заказы</h2><div id="orders"><div class="empty">Загрузка…</div></div></section>
   <section class="panel"><h2>Проекты в очереди</h2><div id="projects"><div class="empty">Загрузка…</div></div></section>
+  <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><h2 style="margin:0">Напоминания покупателю</h2><button class="action" id="run-reminders" type="button">Отправить готовые</button></div><div id="reminders"><div class="empty">Загрузка…</div></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const labels={awaiting_payment:'ждёт оплаты',paid:'оплачен',issued:'сертификат выпущен',cancelled:'отменён',refunded:'возврат',draft:'черновик',viewed:'просмотрен',channel_clicked:'выбран канал',activated:'активирован',expired:'истёк',replaced:'заменён',queued:'в очереди',brief:'бриф',in_progress:'в работе',delivered:'сдан',case_pending:'кейс на согласовании',case_published:'кейс опубликован'};
+const labels={awaiting_payment:'ждёт оплаты',paid:'оплачен',issued:'сертификат выпущен',cancelled:'отменён',refunded:'возврат',draft:'черновик',viewed:'просмотрен',channel_clicked:'выбран канал',activated:'активирован',expired:'истёк',replaced:'заменён',queued:'в очереди',brief:'бриф',in_progress:'в работе',delivered:'сдан',case_pending:'кейс на согласовании',case_published:'кейс опубликован',pending:'ожидает',sent:'отправлено',skipped:'пропущено',failed:'ошибка'};
+const reminderLabels={buyer_day_3:'через 3 дня',buyer_day_10:'через 10 дней',buyer_day_30:'через 30 дней'};
 const projects={landing:'Лендинг',site:'Сайт',catalog:'Каталог + бот'};
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(value){return new Intl.NumberFormat('ru-RU').format(Math.round(value/100))+' ₽'}
@@ -66,13 +68,14 @@ async function load(){
     renderStats(data.counts||{});
     renderOrders(data.orders||[]);
     renderProjects(data.projects||[]);
+    renderReminders(data.reminders||[]);
   }catch(error){
     $('orders').innerHTML='<div class="empty">'+esc(error.message)+'</div>';
     $('projects').innerHTML='';
   }
 }
 function renderStats(c){
-  const items=[['Заказы',c.orders],['Ждут оплаты',c.awaitingPayment],['Выпущено',c.issued],['Активировано',c.activated],['Проекты',c.projects],['В очереди',c.queued]];
+  const items=[['Заказы',c.orders],['Ждут оплаты',c.awaitingPayment],['Выпущено',c.issued],['Активировано',c.activated],['Проекты',c.projects],['В очереди',c.queued],['Напоминания',c.remindersDue]];
   $('stats').innerHTML=items.map(([label,value])=>'<div class="stat"><b>'+Number(value||0)+'</b><span>'+esc(label)+'</span></div>').join('');
 }
 function renderOrders(rows){
@@ -90,6 +93,22 @@ function renderProjects(rows){
   $('projects').innerHTML='<table><thead><tr><th>Сертификат</th><th>Получатель</th><th>Пакет</th><th>Тип</th><th>Материалы</th><th>Статус</th><th>Очередь</th><th>Окно</th><th></th></tr></thead><tbody>'+rows.map(project=>'<tr><td>'+esc(project.certificateCode)+'</td><td>'+esc(project.recipientName)+'</td><td>'+esc(projects[project.packageCode]||project.packageCode)+'</td><td>'+esc(project.projectType||'—')+'</td><td>'+esc(project.materialsStatus||'—')+'</td><td>'+badge(project.status)+'</td><td>'+Number(project.queuePosition||0)+'</td><td>'+date(project.startWindowStart)+' — '+date(project.startWindowEnd)+'</td><td><button class="action" data-schedule="'+esc(project.id)+'">Планировать</button></td></tr>').join('')+'</tbody></table>';
   document.querySelectorAll('[data-schedule]').forEach(button=>button.addEventListener('click',()=>schedule(button.dataset.schedule,button)));
 }
+}
+function renderReminders(rows){
+  if(!rows.length){$('reminders').innerHTML='<div class="empty">Напоминаний пока нет</div>';return}
+  $('reminders').innerHTML='<table><thead><tr><th>Когда</th><th>Покупатель</th><th>Получатель</th><th>Тип</th><th>Статус</th><th>Сертификат</th></tr></thead><tbody>'+rows.map(reminder=>'<tr><td>'+date(reminder.scheduledAt)+'</td><td>'+esc(reminder.buyerName)+'<br><span class="muted">'+esc(reminder.buyerEmail)+'</span></td><td>'+esc(reminder.recipientName)+'</td><td>'+esc(reminderLabels[reminder.kind]||reminder.kind)+'</td><td>'+badge(reminder.status)+'</td><td>'+esc(reminder.certificateCode||'—')+'</td></tr>').join('')+'</tbody></table>';
+}
+async function runReminders(){
+  const button=$('run-reminders');
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/ny-site/admin/reminders/run',{method:'POST'});
+    const data=await response.json();
+    if(response.status===401){location.assign('/login');return}
+    if(!response.ok)throw new Error(data.error==='EMAIL_NOT_CONFIGURED'?'Почтовый сервис не настроен: добавьте RESEND_API_KEY и NY_SITE_FROM_EMAIL.':'Не удалось отправить напоминания');
+    alert('Отправлено: '+data.sent+', ошибок: '+data.failed);
+    await load();
+  }catch(error){alert(error.message)}finally{button.disabled=false}
 }
 async function markPaid(id,button){
   if(!confirm('Отметить оплату и выпустить сертификат?'))return;
@@ -136,6 +155,7 @@ async function schedule(id,button){
     await load();
   }catch(error){alert(error.message);button.disabled=false}
 }
+$('run-reminders').addEventListener('click',runReminders);
 $('logout').addEventListener('click',async()=>{await fetch('/api/auth/logout',{method:'POST'});location.assign('/login')});
 load();
 </script>

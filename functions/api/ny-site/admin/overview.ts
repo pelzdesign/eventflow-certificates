@@ -11,10 +11,12 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
 
   try {
     const repository = nySiteRepository(env);
-    const [orders, projects] = await Promise.all([
+    const [orders, projects, reminders] = await Promise.all([
       repository.listAdminOrders(session.organizationId, 100),
       repository.listAdminProjects(session.organizationId, 100),
+      repository.listAdminReminders(session.organizationId, 100),
     ]);
+    const now = Date.now();
     return jsonResponse({
       counts: {
         orders: orders.length,
@@ -23,9 +25,11 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
         activated: orders.filter((order) => order.certificateStatus === "activated").length,
         projects: projects.length,
         queued: projects.filter((project) => project.status === "queued").length,
+        remindersDue: reminders.filter((reminder) => reminder.status === "pending" && Date.parse(reminder.scheduledAt) <= now).length,
       },
       orders,
       projects,
+      reminders,
     });
   } catch {
     return jsonResponse({ error: "OVERVIEW_FAILED" }, 500);
