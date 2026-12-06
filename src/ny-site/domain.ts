@@ -88,6 +88,45 @@ export interface Certificate {
   updatedAt: string;
 }
 
+export type ProjectType = "landing" | "site" | "catalog" | "other";
+export type MaterialsStatus = "yes" | "no" | "progress";
+export type ProjectStatus = "queued" | "brief" | "in_progress" | "delivered" | "case_pending" | "case_published" | "cancelled";
+
+export interface Project {
+  id: string;
+  certificateId: string;
+  organizationId: string;
+  status: ProjectStatus;
+  effectivePackageCode: PackageCode;
+  projectType?: ProjectType;
+  materialsStatus?: MaterialsStatus;
+  queuePosition: number;
+  startWindowStart?: string;
+  startWindowEnd?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CertificateView {
+  certificate: Certificate;
+  organizationId: string;
+  greeting?: string;
+  buyerName: string;
+  project?: Project;
+}
+
+export interface ActivationInput {
+  projectType: ProjectType;
+  materialsStatus: MaterialsStatus;
+  caseConsent: Exclude<CaseConsent, "unknown">;
+  channel: Channel;
+}
+
+export interface ActivationResult {
+  certificate: Certificate;
+  project: Project;
+}
+
 export interface NewCertificateRecord {
   orderId: string;
   publicToken: string;

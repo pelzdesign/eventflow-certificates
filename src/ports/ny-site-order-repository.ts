@@ -1,4 +1,14 @@
-import type { BaseOrder, Certificate, NewBaseOrderRecord, NewCertificateRecord } from "../ny-site/domain.js";
+import type {
+  ActivationInput,
+  ActivationResult,
+  BaseOrder,
+  Certificate,
+  CertificateView,
+  Channel,
+  NewBaseOrderRecord,
+  NewCertificateRecord,
+  Project,
+} from "../ny-site/domain.js";
 
 export interface NySiteOrderRepositoryPort {
   createBaseOrder(input: NewBaseOrderRecord): Promise<BaseOrder>;
@@ -6,6 +16,17 @@ export interface NySiteOrderRepositoryPort {
   markOrderPaid(id: string, paidAt: string): Promise<BaseOrder>;
   findCertificateByOrderId(orderId: string): Promise<Certificate | null>;
   createCertificateForPaidOrder(input: NewCertificateRecord): Promise<Certificate>;
+  findCertificateViewByToken(token: string): Promise<CertificateView | null>;
+  findProjectByCertificateId(certificateId: string): Promise<Project | null>;
+  recordCertificateView(token: string, viewedAt: string): Promise<Certificate | null>;
+  recordChannelClick(token: string, channel: Channel, clickedAt: string): Promise<Certificate | null>;
+  activateCertificate(input: {
+    certificate: Certificate;
+    organizationId: string;
+    activation: ActivationInput;
+    termsVersion: string;
+    activatedAt: string;
+  }): Promise<ActivationResult>;
 }
 
 export interface NySiteRuntimePorts {

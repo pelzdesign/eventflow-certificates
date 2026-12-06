@@ -4,11 +4,13 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 const migration = readFileSync(new URL("../migrations/0003_create_ny_site_product.sql", import.meta.url), "utf8");
+const briefMigration = readFileSync(new URL("../migrations/0004_add_ny_site_project_brief.sql", import.meta.url), "utf8");
 
 function database() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON");
   db.exec(migration);
+  db.exec(briefMigration);
   return db;
 }
 
@@ -27,6 +29,9 @@ test("NY site product migration creates the product tables", () => {
     "ny_site_projects",
     "ny_site_reminders",
   ]);
+  const projectColumns = db.prepare("PRAGMA table_info(ny_site_projects)").all().map((row) => row.name);
+  assert.ok(projectColumns.includes("project_type"));
+  assert.ok(projectColumns.includes("materials_status"));
 });
 
 test("base order and certificate can be stored, addon must be paid by recipient", () => {

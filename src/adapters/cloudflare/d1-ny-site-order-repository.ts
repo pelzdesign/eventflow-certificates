@@ -1,12 +1,19 @@
 import type {
+  ActivationInput,
+  ActivationResult,
   BaseOrder,
   Certificate,
   CertificateStatus,
+  CertificateView,
   CaseConsent,
   Channel,
+  MaterialsStatus,
   NewBaseOrderRecord,
   NewCertificateRecord,
   PackageCode,
+  Project,
+  ProjectStatus,
+  ProjectType,
 } from "../../ny-site/domain.js";
 import type { NySiteOrderRepositoryPort } from "../../ports/ny-site-order-repository.js";
 
@@ -42,6 +49,27 @@ interface OrderRow {
   remind_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+interface ProjectRow {
+  id: string;
+  certificate_id: string;
+  organization_id: string;
+  status: string;
+  effective_package_code: string;
+  project_type: string | null;
+  materials_status: string | null;
+  queue_position: number;
+  start_window_start: string | null;
+  start_window_end: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface CertificateViewRow extends CertificateRow {
+  greeting: string | null;
+  buyer_name: string;
+  organization_id: string;
 }
 
 interface CertificateRow {
@@ -215,6 +243,170 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
     };
   }
 
+  async findCertificateViewByToken(token: string): Promise<CertificateView | null> {
+    const row = await this.database.prepare(`
+      SELECT c.*, o.greeting, o.buyer_name, o.organization_id
+      FROM ny_site_certificates c
+      JOIN ny_site_orders o ON o.id = c.order_id
+      WHERE c.public_token = ? LIMIT 1
+    `).bind(token).first<CertificateViewRow>();
+    if (!row) return null;
+    const certificate = mapCertificate(row);
+    const project = await this.findProjectByCertificateId(certificate.id);
+    return {
+      certificate,
+      organizationId: row.organization_id,
+      buyerName: row.buyer_name,
+      ...(row.greeting === null ? {} : { greeting: row.greeting }),
+      ...(project === null ? {} : { project }),
+    };
+  }
+
+  async findProjectByCertificateId(certificateId: string): Promise<Project | null> {
+    const row = await this.database.prepare("SELECT * FROM ny_site_projects WHERE certificate_id = ? LIMIT 1")
+      .bind(certificateId)
+      .first<ProjectRow>();
+    return row ? mapProject(row) : null;
+  }
+
+  async recordCertificateView(token: string, viewedAt: string): Promise<Certificate | null> {
+    const view = await this.findCertificateViewByToken(token);
+    if (!view) return null;
+    if (view.certificate.status !== "issued") return view.certificate;
+
+    const update = this.database.prepare(`
+      UPDATE ny_site_certificates
+      SET status = 'viewed', viewed_at = COALESCE(viewed_at, ?), updated_at = ?
+      WHERE id = ? AND status = 'issued'
+    `).bind(viewedAt, viewedAt, view.certificate.id);
+    const event = this.eventStatement(view.certificate.id, view.certificate.orderId, "viewed", null, viewedAt);
+    await this.runTogether([update, event]);
+    return { ...view.certificate, status: "viewed", viewedAt: view.certificate.viewedAt ?? viewedAt, updatedAt: viewedAt };
+  }
+
+  async recordChannelClick(token: string, channel: Channel, clickedAt: string): Promise<Certificate | null> {
+    const view = await this.findCertificateViewByToken(token);
+    if (!view) return null;
+    if (view.certificate.status === "activated" || view.certificate.status === "cancelled" || view.certificate.status === "expired" || view.certificate.status === "replaced") {
+      return view.certificate;
+    }
+
+    const update = this.database.prepare(`
+      UPDATE ny_site_certificates
+      SET status = 'channel_clicked', channel = ?, channel_clicked_at = COALESCE(channel_clicked_at, ?), updated_at = ?
+      WHERE id = ? AND status IN ('issued', 'viewed', 'channel_clicked')
+    `).bind(channel, clickedAt, clickedAt, view.certificate.id);
+    const event = this.eventStatement(view.certificate.id, view.certificate.orderId, "channel_clicked", channel, clickedAt);
+    await this.runTogether([update, event]);
+    return { ...view.certificate, status: "channel_clicked", channel, channelClickedAt: view.certificate.channelClickedAt ?? clickedAt, updatedAt: clickedAt };
+  }
+
+  async activateCertificate(input: {
+    certificate: Certificate;
+    organizationId: string;
+    activation: ActivationInput;
+    termsVersion: string;
+    activatedAt: string;
+  }): Promise<ActivationResult> {
+    const projectId = crypto.randomUUID();
+    const project: Project = {
+      id: projectId,
+      certificateId: input.certificate.id,
+      organizationId: input.organizationId,
+      status: "queued",
+      effectivePackageCode: input.certificate.packageCode,
+      projectType: input.activation.projectType,
+      materialsStatus: input.activation.materialsStatus,
+      queuePosition: 0,
+      createdAt: input.activatedAt,
+      updatedAt: input.activatedAt,
+    };
+
+    const update = this.database.prepare(`
+      UPDATE ny_site_certificates
+      SET status = 'activated', case_consent = ?, channel = ?, activated_at = ?,
+          case_consent_at = ?, terms_accepted_at = ?, offer_version = ?, updated_at = ?
+      WHERE id = ? AND status IN ('issued', 'viewed', 'channel_clicked')
+    `).bind(
+      input.activation.caseConsent,
+      input.activation.channel,
+      input.activatedAt,
+      input.activatedAt,
+      input.activatedAt,
+      input.termsVersion,
+      input.activatedAt,
+      input.certificate.id,
+    );
+
+    const insertProject = this.database.prepare(`
+      INSERT INTO ny_site_projects (
+        id, certificate_id, organization_id, status, effective_package_code,
+        project_type, materials_status, queue_position, created_at, updated_at
+      ) VALUES (?, ?, ?, 'queued', ?, ?, ?, 0, ?, ?)
+    `).bind(
+      projectId,
+      input.certificate.id,
+      project.organizationId,
+      project.effectivePackageCode,
+      input.activation.projectType,
+      input.activation.materialsStatus,
+      input.activatedAt,
+      input.activatedAt,
+    );
+
+    const consentStatements = [
+      this.consentStatement(input.certificate.id, "offer", input.termsVersion, input.activatedAt),
+    ];
+    if (input.activation.caseConsent === "open" || input.activation.caseConsent === "anonymous") {
+      consentStatements.push(this.consentStatement(
+        input.certificate.id,
+        input.activation.caseConsent === "open" ? "case_open" : "case_anonymous",
+        input.termsVersion,
+        input.activatedAt,
+      ));
+    }
+    const event = this.eventStatement(input.certificate.id, input.certificate.orderId, "activated", input.activation.channel, input.activatedAt);
+    const results = await this.runTogether([update, insertProject, ...consentStatements, event]);
+    if ((results[0]?.meta?.changes ?? 0) === 0) {
+      const existing = await this.findProjectByCertificateId(input.certificate.id);
+      if (existing) {
+        const view = await this.findCertificateViewByToken(input.certificate.publicToken);
+        if (view) return { certificate: view.certificate, project: existing };
+      }
+      throw new Error("CERTIFICATE_NOT_ACTIVATABLE");
+    }
+
+    return {
+      certificate: {
+        ...input.certificate,
+        status: "activated",
+        caseConsent: input.activation.caseConsent,
+        channel: input.activation.channel,
+        activatedAt: input.activatedAt,
+        caseConsentAt: input.activatedAt,
+        termsAcceptedAt: input.activatedAt,
+        offerVersion: input.termsVersion,
+        updatedAt: input.activatedAt,
+      },
+      project,
+    };
+  }
+
+  private consentStatement(certificateId: string, documentCode: "offer" | "case_open" | "case_anonymous", version: string, acceptedAt: string): D1Statement {
+    return this.database.prepare(`
+      INSERT INTO ny_site_consents (
+        id, certificate_id, actor_role, document_code, document_version, accepted_at, source
+      ) VALUES (?, ?, 'recipient', ?, ?, ?, 'activation')
+    `).bind(crypto.randomUUID(), certificateId, documentCode, version, acceptedAt);
+  }
+
+  private eventStatement(certificateId: string, orderId: string, type: "viewed" | "channel_clicked" | "activated", channel: Channel | null, createdAt: string): D1Statement {
+    return this.database.prepare(`
+      INSERT INTO ny_site_events (id, certificate_id, order_id, type, channel, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).bind(crypto.randomUUID(), certificateId, orderId, type, channel, createdAt);
+  }
+
   private async runTogether(statements: D1Statement[]): Promise<Array<D1Result<unknown>>> {
     if (this.database.batch) return this.database.batch(statements);
     const results: Array<D1Result<unknown>> = [];
@@ -244,6 +436,23 @@ function mapOrder(row: OrderRow): BaseOrder {
     ...(row.source === null ? {} : { source: row.source }),
     termsVersion: row.terms_version,
     ...(row.remind_at === null ? {} : { remindAt: row.remind_at }),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapProject(row: ProjectRow): Project {
+  return {
+    id: row.id,
+    certificateId: row.certificate_id,
+    organizationId: row.organization_id,
+    status: row.status as ProjectStatus,
+    effectivePackageCode: row.effective_package_code as PackageCode,
+    ...(row.project_type === null ? {} : { projectType: row.project_type as ProjectType }),
+    ...(row.materials_status === null ? {} : { materialsStatus: row.materials_status as MaterialsStatus }),
+    queuePosition: row.queue_position,
+    ...(row.start_window_start === null ? {} : { startWindowStart: row.start_window_start }),
+    ...(row.start_window_end === null ? {} : { startWindowEnd: row.start_window_end }),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
