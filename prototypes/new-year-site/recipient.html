@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#07101a">
+  <title>Вам новогодний подарок — EventFlow</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-recipient">
+  <div class="ny-scene" id="scene" data-stage="clearing">
+    <div class="ny-sky" aria-hidden="true"></div>
+    <div class="ny-aurora" aria-hidden="true"></div>
+    <div class="ny-stars" aria-hidden="true"></div>
+    <div class="ny-snow" id="snow" aria-hidden="true"></div>
+    <svg class="ny-forest" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 320V210l38-42 24 28 30-54 34 48 22-26 40 64 30-38 28 40 36-70 44 82 30-42 34 58 28-34 40 62 34-46 28 36 38-70 40 78 30-40 30 50 32-38 40 62 32-44 30 36 38-66 42 76 30-40 30 52 34-38 38 60 32-44 30 38 36-64 42 74 30-40 30 50 32-36 40 60 32-42 30 38 36-62 42 72 30-38 28 50 32-36 38 58V320Z"/>
+    </svg>
+
+    <header class="ny-head">
+      <a class="brand brand--night" href="index.html" aria-label="EventFlow — сертификаты">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span class="brand-text"><b>EventFlow</b><small>Сертификаты</small></span>
+      </a>
+      <span class="ny-head-note">Новогодняя серия · 2027</span>
+    </header>
+
+    <div class="ny-clearing">
+      <p class="ny-kicker">Новогодний подарок</p>
+      <h1 class="ny-title"><span data-recipient>Анна</span>,<br>вам письмо</h1>
+      <p class="ny-from">Вам пишет <span data-sender>Михаил</span></p>
+
+      <div class="ny-envelope" id="envelope" role="button" tabindex="0" aria-label="Открыть новогоднее письмо">
+        <div class="ny-envelope__body">
+          <span class="ny-envelope__to" data-recipient>Анне</span>
+        </div>
+        <div class="ny-envelope__flap" aria-hidden="true"></div>
+        <span class="ny-envelope__ribbon ny-envelope__ribbon--v" aria-hidden="true"></span>
+        <span class="ny-envelope__ribbon ny-envelope__ribbon--h" aria-hidden="true"></span>
+        <span class="ny-envelope__seal" aria-hidden="true">✦</span>
+      </div>
+
+      <p class="ny-hint">Нажмите на конверт</p>
+      <button class="ny-open-btn" id="open-letter" type="button">Открыть письмо</button>
+    </div>
+
+    <article class="ny-letter" id="letter" aria-hidden="true">
+      <p class="ny-letter__kicker">Вам подарок</p>
+      <h2 class="ny-letter__title"><span data-recipient>Анна</span>, с Новым годом!</h2>
+      <p class="ny-letter__greeting" id="greeting">Пусть новый год начнётся с сильного сайта. С праздником!</p>
+      <div class="ny-letter__rule" aria-hidden="true"></div>
+
+      <p class="ny-letter__lead">Этот сертификат — на <strong id="package-lead">лендинг</strong>. Дизайн и сборка уже включены в подарок.</p>
+
+      <div class="ny-letter__package">
+        <div><span>Пакет</span><b id="package-title">Лендинг</b></div>
+        <div><span>Стоимость</span><b id="package-value">50 000 ₽</b></div>
+        <div><span>Для вас</span><b>0 ₽</b></div>
+      </div>
+
+      <p class="ny-letter__note">Доплачивать не нужно — сертификат покрывает пакет полностью.</p>
+      <ul class="ny-letter__list" id="package-list">
+        <li>1 страница, до 6 секций</li>
+        <li>Дизайн + сборка</li>
+        <li>Адаптив и форма</li>
+        <li>Домен на 1 год</li>
+      </ul>
+
+      <button class="ny-letter__cta" id="activate" type="button">Активировать и заказать</button>
+      <p class="ny-letter__fine">Сертификат № <span id="certificate-code">EF-2027-000</span> · действует 12 месяцев</p>
+    </article>
+  </div>
+
+  <section class="activation" id="activation" hidden>
+    <header class="activation__head">
+      <a class="brand" href="index.html" aria-label="EventFlow — сертификаты">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span class="brand-text"><b>EventFlow</b><small>Сертификаты</small></span>
+      </a>
+      <span class="activation__code">Сертификат № <span id="activation-code">EF-2027-000</span></span>
+    </header>
+
+    <div class="activation__grid">
+      <form class="activation__form" id="activation-form" novalidate>
+        <p class="eyebrow">Активация</p>
+        <h1>Расскажите о проекте</h1>
+        <p class="activation__lead">Менеджер свяжется в выбранном канале, уточнит задачу и предложит стартовое окно.</p>
+
+        <fieldset class="choice-group">
+          <legend>Какой проект вам нужен?</legend>
+          <label class="choice"><input type="radio" name="project" value="landing" checked><span><b>Лендинг</b><small>Одна страница под задачу</small></span></label>
+          <label class="choice"><input type="radio" name="project" value="site"><span><b>Сайт</b><small>Несколько страниц о компании</small></span></label>
+          <label class="choice"><input type="radio" name="project" value="catalog"><span><b>Каталог</b><small>Товары, категории, заявки</small></span></label>
+          <label class="choice"><input type="radio" name="project" value="other"><span><b>Другое</b><small>Опишем задачу вместе</small></span></label>
+        </fieldset>
+
+        <fieldset class="choice-group">
+          <legend>Есть ли брендбук или материалы?</legend>
+          <label class="choice"><input type="radio" name="brand" value="yes"><span><b>Да, есть</b><small>Логотип, цвета, тексты</small></span></label>
+          <label class="choice"><input type="radio" name="brand" value="no"><span><b>Нет</b><small>Соберём минимальный набор</small></span></label>
+          <label class="choice"><input type="radio" name="brand" value="progress" checked><span><b>В процессе</b><small>Что-то уже готово</small></span></label>
+        </fieldset>
+
+        <fieldset class="choice-group">
+          <legend>Участие в кейсе</legend>
+          <label class="choice"><input type="radio" name="case" value="open" checked><span><b>Открытый кейс</b><small>Логотип, скриншоты, отзыв</small></span></label>
+          <label class="choice"><input type="radio" name="case" value="anonymous"><span><b>Анонимный кейс</b><small>Без логотипа и названия</small></span></label>
+          <label class="choice"><input type="radio" name="case" value="none"><span><b>Без кейса</b><small>Обсудим возврат или полную стоимость</small></span></label>
+        </fieldset>
+
+        <label class="check">
+          <input type="checkbox" id="terms" required>
+          <span>Я принимаю условия сертификата и даю согласие на обработку данных.</span>
+        </label>
+
+        <fieldset class="choice-group">
+          <legend>Где удобнее общаться?</legend>
+          <div class="channel-grid">
+            <button class="channel" type="button" data-channel="VK">VK</button>
+            <button class="channel" type="button" data-channel="Telegram">Telegram</button>
+            <button class="channel" type="button" data-channel="MAX">MAX</button>
+            <button class="channel" type="button" data-channel="Почта">Почта</button>
+          </div>
+        </fieldset>
+        <p class="form-note">В рабочей версии кнопка откроет чат с менеджером и передаст номер сертификата. В прототипе переход не подключён.</p>
+      </form>
+
+      <aside class="activation__summary" aria-label="Ваш сертификат">
+        <p class="summary-label">Ваш подарок</p>
+        <h2 id="summary-package">Лендинг</h2>
+        <p class="summary-value" id="summary-value">50 000 ₽</p>
+        <p class="summary-note">Для вас — 0 ₽. Доплат нет.</p>
+        <ul id="summary-list">
+          <li>1 страница, до 6 секций</li>
+          <li>Дизайн + сборка</li>
+          <li>Адаптив и форма</li>
+          <li>Домен на 1 год</li>
+        </ul>
+        <p class="summary-fine">Срок старта — по очереди, после брифа. Сертификат действует 12 месяцев.</p>
+      </aside>
+    </div>
+
+    <div class="activation__success" id="success" hidden>
+      <p class="eyebrow">Заявка сформирована</p>
+      <h2>Спасибо! <span data-recipient>Анна</span>, мы на связи.</h2>
+      <p>В рабочей версии здесь откроется выбранный канал. Пока можно скопировать сообщение и отправить его менеджеру.</p>
+      <label class="field">
+        <span>Сообщение</span>
+        <textarea id="prepared-message" rows="6" readonly></textarea>
+      </label>
+      <div class="success-actions">
+        <button class="primary-btn" type="button" id="copy-message">Скопировать сообщение</button>
+        <button class="ghost-btn" type="button" id="back-to-letter">Вернуться к сертификату</button>
+      </div>
+      <p class="form-note" id="copy-status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <script src="recipient.js"></script>
+</body>
+</html>
