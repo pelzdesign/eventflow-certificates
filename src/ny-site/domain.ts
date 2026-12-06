@@ -1,0 +1,104 @@
+export const PACKAGE_CODES = ["landing", "site", "catalog"] as const;
+export type PackageCode = (typeof PACKAGE_CODES)[number];
+
+export interface PackageDefinition {
+  code: PackageCode;
+  title: string;
+  buyerAmountMinor: number;
+  valueMinor: number;
+}
+
+/** Server-owned price list. The client never supplies amounts. */
+export const PACKAGES: Record<PackageCode, PackageDefinition> = {
+  landing: { code: "landing", title: "Лендинг", buyerAmountMinor: 2_500_000, valueMinor: 5_000_000 },
+  site: { code: "site", title: "Сайт", buyerAmountMinor: 5_000_000, valueMinor: 10_000_000 },
+  catalog: { code: "catalog", title: "Каталог + бот", buyerAmountMinor: 7_500_000, valueMinor: 15_000_000 },
+};
+
+export const CURRENT_OFFER_VERSION = "offer-v1";
+export const ORDER_CURRENCY = "RUB";
+
+export type OrderKind = "base" | "level_upgrade" | "addon";
+export type PayerType = "buyer" | "recipient";
+export type OrderStatus = "draft" | "awaiting_payment" | "paid" | "issued" | "cancelled" | "refunded";
+export type CertificateStatus = "issued" | "viewed" | "channel_clicked" | "activated" | "expired" | "cancelled" | "replaced";
+export type CaseConsent = "unknown" | "open" | "anonymous" | "refused";
+export type Channel = "vk" | "telegram" | "max" | "email";
+
+export interface BaseOrder {
+  id: string;
+  organizationId: string;
+  kind: "base";
+  payerType: "buyer";
+  buyerName: string;
+  buyerEmail: string;
+  recipientName: string;
+  greeting?: string;
+  packageCode: PackageCode;
+  packageValueMinor: number;
+  amountMinor: number;
+  currency: "RUB";
+  status: OrderStatus;
+  source?: string;
+  termsVersion: string;
+  remindAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NewBaseOrderRecord extends Omit<BaseOrder, "id" | "status"> {}
+
+export interface CreateBaseOrderInput {
+  organizationId: string;
+  buyerName: string;
+  buyerEmail: string;
+  recipientName: string;
+  greeting?: string;
+  packageCode: PackageCode;
+  source?: string;
+  remindAt?: string;
+  termsVersion?: string;
+}
+
+export interface Certificate {
+  id: string;
+  orderId: string;
+  publicToken: string;
+  code: string;
+  packageCode: PackageCode;
+  packageValueMinor: number;
+  recipientName: string;
+  status: CertificateStatus;
+  caseConsent: CaseConsent;
+  channel?: Channel;
+  issuedAt: string;
+  expiresAt: string;
+  activationDeadline: string;
+  viewedAt?: string;
+  channelClickedAt?: string;
+  activatedAt?: string;
+  caseConsentAt?: string;
+  termsAcceptedAt?: string;
+  offerVersion?: string;
+  pdfKey?: string;
+  pdfTemplateVersion?: string;
+  pdfStatus: "pending" | "ready" | "failed";
+  pdfGeneratedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NewCertificateRecord {
+  orderId: string;
+  publicToken: string;
+  code: string;
+  packageCode: PackageCode;
+  packageValueMinor: number;
+  recipientName: string;
+  issuedAt: string;
+  expiresAt: string;
+  activationDeadline: string;
+  offerVersion: string;
+  createdAt: string;
+  updatedAt: string;
+}
