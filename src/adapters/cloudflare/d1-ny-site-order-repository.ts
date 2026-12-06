@@ -464,19 +464,152 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       LIMIT ?
     `).bind(organizationId, Math.min(Math.max(Math.trunc(limit), 1), 200)).all<AdminProjectRow>();
 
-    return (rows.results ?? []).map((row) => ({
-      id: row.id,
-      certificateCode: row.certificate_code,
-      recipientName: row.recipient_name,
-      packageCode: row.package_code as PackageCode,
-      ...(row.project_type === null ? {} : { projectType: row.project_type as ProjectType }),
-      ...(row.materials_status === null ? {} : { materialsStatus: row.materials_status as MaterialsStatus }),
-      status: row.status as ProjectStatus,
-      queuePosition: row.queue_position,
-      ...(row.start_window_start === null ? {} : { startWindowStart: row.start_window_start }),
-      ...(row.start_window_end === null ? {} : { startWindowEnd: row.start_window_end }),
-      createdAt: row.created_at,
-    }));
+    return (rows.results ?? []).map(mapAdminProject);
+  }
+
+  async refundOrder(input: {
+    orderId: string;
+    organizationId: string;
+    actorId: string;
+    reason: string;
+    refundedAt: string;
+  }): Promise<void> {
+    const current = await this.database.prepare(`
+      SELECT o.status AS order_status, c.status AS certificate_status
+      FROM ny_site_orders o
+      LEFT JOIN ny_site_certificates c ON c.order_id = o.id
+      WHERE o.id = ? AND o.organization_id = ?
+      LIMIT 1
+    `).bind(input.orderId, input.organizationId).first<{ order_status: string; certificate_status: string | null }>();
+    if (!current || (current.order_status !== "paid" && current.order_status !== "issued") || current.certificate_status === "activated") {
+      throw new Error("REFUND_NOT_ALLOWED");
+    }
+
+    const updateOrder = this.database.prepare(`
+      UPDATE ny_site_orders
+      SET status = 'refunded', updated_at = ?
+      WHERE id = ? AND organization_id = ? AND status IN ('paid', 'issued')
+        AND NOT EXISTS (
+          SELECT 1 FROM ny_site_certificates
+          WHERE order_id = ny_site_orders.id AND status = 'activated'
+        )
+    `).bind(input.refundedAt, input.orderId, input.organizationId);
+    const updateCertificate = this.database.prepare(`
+      UPDATE ny_site_certificates
+      SET status = 'cancelled', updated_at = ?
+      WHERE order_id = ? AND status IN ('issued', 'viewed', 'channel_clicked')
+    `).bind(input.refundedAt, input.orderId);
+    const audit = this.auditStatement(
+      input.organizationId,
+      input.actorId,
+      "refund",
+      "order",
+      input.orderId,
+      "paid",
+      "refunded",
+      JSON.stringify({ reason: input.reason }),
+      input.refundedAt,
+    );
+
+    const results = await this.runTogether([updateOrder, updateCertificate, audit]);
+    if ((results[0]?.meta?.changes ?? 0) === 0) throw new Error("REFUND_NOT_ALLOWED");
+  }
+
+  async updateProjectSchedule(input: {
+    projectId: string;
+    organizationId: string;
+    actorId: string;
+    status?: ProjectStatus;
+    queuePosition?: number;
+    startWindowStart?: string | null;
+    startWindowEnd?: string | null;
+    updatedAt: string;
+  }): Promise<AdminProject> {
+    const current = await this.findAdminProjectById(input.projectId, input.organizationId);
+    if (!current) throw new Error("PROJECT_NOT_FOUND");
+
+    const update = this.database.prepare(`
+      UPDATE ny_site_projects
+      SET status = COALESCE(?, status),
+          queue_position = COALESCE(?, queue_position),
+          start_window_start = COALESCE(?, start_window_start),
+          start_window_end = COALESCE(?, start_window_end),
+          updated_at = ?
+      WHERE id = ? AND organization_id = ?
+    `).bind(
+      input.status ?? null,
+      input.queuePosition ?? null,
+      input.startWindowStart ?? null,
+      input.startWindowEnd ?? null,
+      input.updatedAt,
+      input.projectId,
+      input.organizationId,
+    );
+    const audit = this.auditStatement(
+      input.organizationId,
+      input.actorId,
+      "schedule",
+      "project",
+      input.projectId,
+      current.status,
+      input.status ?? current.status,
+      JSON.stringify({
+        queuePosition: input.queuePosition ?? current.queuePosition,
+        startWindowStart: input.startWindowStart ?? current.startWindowStart ?? null,
+        startWindowEnd: input.startWindowEnd ?? current.startWindowEnd ?? null,
+      }),
+      input.updatedAt,
+    );
+
+    const results = await this.runTogether([update, audit]);
+    if ((results[0]?.meta?.changes ?? 0) === 0) throw new Error("PROJECT_NOT_FOUND");
+    const updated = await this.findAdminProjectById(input.projectId, input.organizationId);
+    if (!updated) throw new Error("PROJECT_NOT_FOUND");
+    return updated;
+  }
+
+  private async findAdminProjectById(projectId: string, organizationId: string): Promise<AdminProject | null> {
+    const row = await this.database.prepare(`
+      SELECT p.id, c.code AS certificate_code, o.recipient_name, c.package_code,
+             p.project_type, p.materials_status, p.status, p.queue_position,
+             p.start_window_start, p.start_window_end, p.created_at
+      FROM ny_site_projects p
+      JOIN ny_site_certificates c ON c.id = p.certificate_id
+      JOIN ny_site_orders o ON o.id = c.order_id
+      WHERE p.id = ? AND p.organization_id = ?
+      LIMIT 1
+    `).bind(projectId, organizationId).first<AdminProjectRow>();
+    return row ? mapAdminProject(row) : null;
+  }
+
+  private auditStatement(
+    organizationId: string,
+    actorId: string,
+    action: string,
+    subjectType: "order" | "certificate" | "project" | "case",
+    subjectId: string,
+    fromStatus: string | null,
+    toStatus: string | null,
+    metaJson: string | null,
+    createdAt: string,
+  ): D1Statement {
+    return this.database.prepare(`
+      INSERT INTO ny_site_audit_log (
+        id, organization_id, actor_id, action, subject_type, subject_id,
+        from_status, to_status, meta_json, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).bind(
+      crypto.randomUUID(),
+      organizationId,
+      actorId,
+      action,
+      subjectType,
+      subjectId,
+      fromStatus,
+      toStatus,
+      metaJson,
+      createdAt,
+    );
   }
 
   private consentStatement(certificateId: string, documentCode: "offer" | "case_open" | "case_anonymous", version: string, acceptedAt: string): D1Statement {
@@ -525,6 +658,22 @@ function mapOrder(row: OrderRow): BaseOrder {
     ...(row.remind_at === null ? {} : { remindAt: row.remind_at }),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+function mapAdminProject(row: AdminProjectRow): AdminProject {
+  return {
+    id: row.id,
+    certificateCode: row.certificate_code,
+    recipientName: row.recipient_name,
+    packageCode: row.package_code as PackageCode,
+    ...(row.project_type === null ? {} : { projectType: row.project_type as ProjectType }),
+    ...(row.materials_status === null ? {} : { materialsStatus: row.materials_status as MaterialsStatus }),
+    status: row.status as ProjectStatus,
+    queuePosition: row.queue_position,
+    ...(row.start_window_start === null ? {} : { startWindowStart: row.start_window_start }),
+    ...(row.start_window_end === null ? {} : { startWindowEnd: row.start_window_end }),
+    createdAt: row.created_at,
   };
 }
 

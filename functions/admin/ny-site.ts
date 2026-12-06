@@ -79,13 +79,16 @@ function renderOrders(rows){
   if(!rows.length){$('orders').innerHTML='<div class="empty">Заказов пока нет</div>';return}
   $('orders').innerHTML='<table><thead><tr><th>Дата</th><th>Покупатель</th><th>Получатель</th><th>Пакет</th><th>Сумма</th><th>Заказ</th><th>Сертификат</th><th></th></tr></thead><tbody>'+rows.map(order=>{
     const link=order.publicToken?location.origin+'/ny-site/gift/'+encodeURIComponent(order.publicToken):'';
-    return '<tr><td>'+date(order.createdAt)+'</td><td><strong>'+esc(order.buyerName)+'</strong>'+esc(order.buyerEmail)+'</td><td>'+esc(order.recipientName)+'</td><td>'+esc(projects[order.packageCode]||order.packageCode)+'<br><span class="muted">'+money(order.packageValueMinor)+'</span></td><td>'+money(order.amountMinor)+'</td><td>'+badge(order.status)+'</td><td>'+(order.certificateStatus?badge(order.certificateStatus):'—')+(order.certificateCode?'<br><span class="muted">'+esc(order.certificateCode)+'</span>':'')+(link?'<br><a class="link" href="'+esc(link)+'" target="_blank" rel="noopener">ссылка</a>':'')+'</td><td>'+(order.status==='awaiting_payment'?'<button class="action" data-pay="'+esc(order.id)+'">Оплата</button>':'')+'</td></tr>';
+    return '<tr><td>'+date(order.createdAt)+'</td><td><strong>'+esc(order.buyerName)+'</strong>'+esc(order.buyerEmail)+'</td><td>'+esc(order.recipientName)+'</td><td>'+esc(projects[order.packageCode]||order.packageCode)+'<br><span class="muted">'+money(order.packageValueMinor)+'</span></td><td>'+money(order.amountMinor)+'</td><td>'+badge(order.status)+'</td><td>'+(order.certificateStatus?badge(order.certificateStatus):'—')+(order.certificateCode?'<br><span class="muted">'+esc(order.certificateCode)+'</span>':'')+(link?'<br><a class="link" href="'+esc(link)+'" target="_blank" rel="noopener">ссылка</a>':'')+'</td><td>'+(order.status==='awaiting_payment'?'<button class="action" data-pay="'+esc(order.id)+'">Оплата</button>':'')+((order.status==='paid'||order.status==='issued')&&order.certificateStatus!=='activated'?'<button class="action" data-refund="'+esc(order.id)+'">Возврат</button>':'')+'</td></tr>';
   }).join('')+'</tbody></table>';
   document.querySelectorAll('[data-pay]').forEach(button=>button.addEventListener('click',()=>markPaid(button.dataset.pay,button)));
+  document.querySelectorAll('[data-refund]').forEach(button=>button.addEventListener('click',()=>refund(button.dataset.refund,button)));
 }
 function renderProjects(rows){
   if(!rows.length){$('projects').innerHTML='<div class="empty">Активированных проектов пока нет</div>';return}
-  $('projects').innerHTML='<table><thead><tr><th>Сертификат</th><th>Получатель</th><th>Пакет</th><th>Тип</th><th>Материалы</th><th>Статус</th><th>Очередь</th></tr></thead><tbody>'+rows.map(project=>'<tr><td>'+esc(project.certificateCode)+'</td><td>'+esc(project.recipientName)+'</td><td>'+esc(projects[project.packageCode]||project.packageCode)+'</td><td>'+esc(project.projectType||'—')+'</td><td>'+esc(project.materialsStatus||'—')+'</td><td>'+badge(project.status)+'</td><td>'+Number(project.queuePosition||0)+'</td></tr>').join('')+'</tbody></table>';
+  $('projects').innerHTML='<table><thead><tr><th>Сертификат</th><th>Получатель</th><th>Пакет</th><th>Тип</th><th>Материалы</th><th>Статус</th><th>Очередь</th><th>Окно</th><th></th></tr></thead><tbody>'+rows.map(project=>'<tr><td>'+esc(project.certificateCode)+'</td><td>'+esc(project.recipientName)+'</td><td>'+esc(projects[project.packageCode]||project.packageCode)+'</td><td>'+esc(project.projectType||'—')+'</td><td>'+esc(project.materialsStatus||'—')+'</td><td>'+badge(project.status)+'</td><td>'+Number(project.queuePosition||0)+'</td><td>'+date(project.startWindowStart)+' — '+date(project.startWindowEnd)+'</td><td><button class="action" data-schedule="'+esc(project.id)+'">Планировать</button></td></tr>').join('')+'</tbody></table>';
+  document.querySelectorAll('[data-schedule]').forEach(button=>button.addEventListener('click',()=>schedule(button.dataset.schedule,button)));
+}
 }
 async function markPaid(id,button){
   if(!confirm('Отметить оплату и выпустить сертификат?'))return;
@@ -94,6 +97,41 @@ async function markPaid(id,button){
     const response=await fetch('/api/ny-site/orders/'+encodeURIComponent(id)+'/mark-paid',{method:'POST'});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'Не удалось отметить оплату');
+    await load();
+  }catch(error){alert(error.message);button.disabled=false}
+}
+async function refund(id,button){
+  const reason=prompt('Причина возврата');
+  if(reason===null)return;
+  if(!reason.trim()){alert('Укажите причину');return}
+  if(!confirm('Отметить возврат и отменить сертификат?'))return;
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/ny-site/admin/orders/'+encodeURIComponent(id)+'/refund',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason:reason.trim()})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error==='REFUND_NOT_ALLOWED'?'Возврат недоступен: сертификат уже активирован или заказ не оплачен.':'Не удалось оформить возврат');
+    await load();
+  }catch(error){alert(error.message);button.disabled=false}
+}
+async function schedule(id,button){
+  const start=prompt('Начало окна, ГГГГ-ММ-ДД','2027-01-12');
+  if(start===null)return;
+  const end=prompt('Конец окна, ГГГГ-ММ-ДД','2027-01-31');
+  if(end===null)return;
+  const queue=prompt('Позиция в очереди','1');
+  if(queue===null)return;
+  const status=prompt('Статус: queued, brief, in_progress, delivered','brief');
+  if(status===null)return;
+  const startDate=start?new Date(start+'T00:00:00Z'):null;
+  const endDate=end?new Date(end+'T23:59:59Z'):null;
+  if((startDate&&Number.isNaN(startDate.getTime()))||(endDate&&Number.isNaN(endDate.getTime()))){alert('Неверная дата');return}
+  const startIso=startDate?startDate.toISOString():null;
+  const endIso=endDate?endDate.toISOString():null;
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/ny-site/admin/projects/'+encodeURIComponent(id)+'/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:status||undefined,queuePosition:queue?Number(queue):undefined,startWindowStart:startIso,startWindowEnd:endIso})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Не удалось назначить окно');
     await load();
   }catch(error){alert(error.message);button.disabled=false}
 }

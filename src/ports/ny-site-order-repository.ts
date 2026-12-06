@@ -10,6 +10,7 @@ import type {
   NewBaseOrderRecord,
   NewCertificateRecord,
   Project,
+  ProjectStatus,
 } from "../ny-site/domain.js";
 
 export interface NySiteOrderRepositoryPort {
@@ -31,6 +32,23 @@ export interface NySiteOrderRepositoryPort {
   }): Promise<ActivationResult>;
   listAdminOrders(organizationId: string, limit: number): Promise<AdminOrder[]>;
   listAdminProjects(organizationId: string, limit: number): Promise<AdminProject[]>;
+  refundOrder(input: {
+    orderId: string;
+    organizationId: string;
+    actorId: string;
+    reason: string;
+    refundedAt: string;
+  }): Promise<void>;
+  updateProjectSchedule(input: {
+    projectId: string;
+    organizationId: string;
+    actorId: string;
+    status?: ProjectStatus;
+    queuePosition?: number;
+    startWindowStart?: string | null;
+    startWindowEnd?: string | null;
+    updatedAt: string;
+  }): Promise<AdminProject>;
 }
 
 export interface NySiteRuntimePorts {
