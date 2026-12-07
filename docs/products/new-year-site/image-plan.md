@@ -41,27 +41,44 @@
 
 ## 2.1. Что берём из референса с тёмным шаром
 
-Новый референс усиливает три вещи:
-
-- **тёмная театральная сцена** — не просто стол, а глубина, в которой светится подарок;
-- **стеклянный шар с миниатюрным миром** — сильный образ «подарок внутри подарка»;
-- **морозная дымка, боке, снег, золотые огни** — ощущение волшебства.
+Этот референс ценен **ощущением**, а не конкретным реквизитом.
 
 Берём:
 
-- тёмный фон и центральную композицию — для соцсетей, OG и цифрового PDF;
-- стеклянный шар как отдельный магический объект — для соцсетей и обложки;
-- хвою по краям кадра, морозную дымку, боке;
-- золотые огни и мягкое свечение.
+- тёмную театральную глубину: светится не весь кадр, а один тёплый островок;
+- морозную дымку, боке, лёгкий снег, золотые огни;
+- контраст тёплого света и холодной темноты;
+- ощущение волшебства и «подарка внутри праздника»;
+- центральную композицию — для соцсетей, OG и цифрового PDF;
+- хвою по краям как естественную рамку.
 
 Не берём:
 
+- обязательный стеклянный шар;
 - синюю палитру целиком;
 - красного козла и яркую красную заливку;
 - тяжёлый декор по всему кадру;
 - симметрию, которая мешает тексту на первом экране.
 
+Вместо шара может быть:
+
+- ёлочная игрушка;
+- свёрток с подарком;
+- свеча;
+- стеклянный бокал;
+- любой один предмет, вокруг которого собирается свет.
+
 Для печатного PDF всё это остаётся цифровым слоем: на бумаге — светлый фон и минимум заливок.
+
+### Правила атмосферы
+
+1. **Темь не плоская.** В кадре есть глубина: передний план, средний, дальний.
+2. **Один источник магии.** Одна свеча, один блик, один шар — не десять.
+3. **Тёплое против холодного.** Сливовый/графитовый фон + шампань-золото.
+4. **Дымка, а не туман.** Лёгкая морозная взвесь, не застилающая предмет.
+5. **Дорогая пустота.** Воздух вокруг предмета важнее количества декора.
+6. **Никакой сувенирности.** Меньше блёсток, больше света и материала.
+7. **Фотореализм.** Бумага, стекло, воск, ткань — тактильные, не пластиковые.
 
 ## 3. Печать vs цифра
 
@@ -110,7 +127,7 @@
 | `og-image` | Соцсети / превью ссылки | 1200×630 | стол, подарки, звезда | пустота под заголовок |
 | `social-square` | Пост 1:1 | 1:1, 2K | макро: звезда, лента, хвоя, бумага | без текста |
 | `social-story` | Stories 9:16 | 9:16, 2K | вертикальный вечерний стол | пустота сверху/снизу |
-| `magic-bauble` | Соцсети, OG, цифровой PDF | 1:1, 4K | стеклянный шар с миниатюрным тёплым интерьером, хвоя, снег, боке | шар в центре/справа, без текста |
+| `magic-focal` | Соцсети, OG, цифровой PDF | 1:1, 4K | один светящийся предмет: шар, игрушка, подарок или свеча; хвоя, дымка, боке | предмет в центре/справа, без текста |
 | `pdf-print-photo` | Печатный PDF, светлая полоса | 3:2, 4K | high-key: ivory-бумага, хвоя, звезда, конверт | светлый фон, без тёмных заливок |
 | `pdf-digital-cover` | Цифровой PDF | 3:2, 4K | богатый тёмный стол, свечи, игрушки | центр под текст |
 | `paper-texture` | Печать и цифра, фон | 4K | макро cotton-бумаги, волокна | ровный свет, без объектов |
@@ -169,9 +186,9 @@
 
 > Rich dark 3:2 New Year still life, 4K. Deep plum velvet, ivory paper, champagne-gold star, pine, smoked-glass ornaments, ivory gifts, candlelight. More depth and contrast than the print version. Center calm for typography. Photorealistic, luxury, no text, no logos.
 
-### `magic-bauble`
+### `magic-focal`
 
-> Photorealistic 1:1 macro holiday still life, 4K. A large transparent glass Christmas bauble hanging in the foreground, filled with a miniature warm-lit room: a tiny Christmas tree, a small window, a soft golden lamp, a miniature ivory envelope. Around it: deep plum and aubergine darkness, pine branches, frost, one eight-pointed champagne-gold star, subtle snow dust and bokeh. Magical, quiet, expensive, cinematic, shallow depth of field, 85mm, f/2.0, warm highlights, deep shadows, film grain. No text, no logos, no people.
+> Photorealistic 1:1 holiday still life, 4K. A single glowing focal object in a pool of warm light — a transparent glass bauble with a miniature warm-lit room inside, or a wrapped ivory gift with a plum ribbon, or a cluster of lit candles. Surrounded by deep plum and aubergine darkness, pine branches at the edges, frost, one eight-pointed champagne-gold star, subtle snow dust and bokeh. Magical, quiet, expensive, cinematic, shallow depth of field, 85mm, f/2.0, warm highlights, deep shadows, film grain. No text, no logos, no people.
 
 ### `paper-texture`
 
