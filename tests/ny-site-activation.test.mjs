@@ -54,6 +54,7 @@ class FakeActivationRepository {
       effectivePackageCode: input.certificate.packageCode,
       projectType: input.activation.projectType,
       materialsStatus: input.activation.materialsStatus,
+      taskDescription: input.activation.taskDescription,
       queuePosition: 0,
       createdAt: input.activatedAt,
       updatedAt: input.activatedAt,
@@ -85,6 +86,7 @@ test("activation creates a queued project with brief answers", async () => {
   const result = await activateCertificate("token-1", {
     projectType: "landing",
     materialsStatus: "progress",
+    taskDescription: "Сайт для студии йоги: расписание и запись",
     caseConsent: "open",
     channel: "telegram",
   }, { repository, runtime });
@@ -96,6 +98,25 @@ test("activation creates a queued project with brief answers", async () => {
   assert.equal(result.project.organizationId, "org-1");
   assert.equal(result.project.projectType, "landing");
   assert.equal(result.project.materialsStatus, "progress");
+  assert.equal(result.project.taskDescription, "Сайт для студии йоги: расписание и запись");
+});
+
+test("task description is required", async () => {
+  const repository = new FakeActivationRepository({
+    certificate: certificate(),
+    organizationId: "org-1",
+    buyerName: "Михаил",
+  });
+  await assert.rejects(
+    activateCertificate("token-1", {
+      projectType: "landing",
+      materialsStatus: "no",
+      taskDescription: "   ",
+      caseConsent: "anonymous",
+      channel: "email",
+    }, { repository, runtime }),
+    /TASK_DESCRIPTION_REQUIRED/,
+  );
 });
 
 test("expired certificate cannot be activated", async () => {
@@ -106,7 +127,7 @@ test("expired certificate cannot be activated", async () => {
   });
   await assert.rejects(
     activateCertificate("token-1", {
-      projectType: "landing", materialsStatus: "no", caseConsent: "anonymous", channel: "email",
+      projectType: "landing", materialsStatus: "no", taskDescription: "Тестовая задача", caseConsent: "anonymous", channel: "email",
     }, { repository, runtime }),
     /CERTIFICATE_EXPIRED/,
   );

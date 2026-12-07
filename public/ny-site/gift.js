@@ -165,6 +165,12 @@ function selected(name) {
 
 async function chooseChannel(channel) {
   if (busy) return;
+  const taskInput = document.getElementById("task");
+  if (!taskInput.value.trim()) {
+    taskInput.reportValidity();
+    taskInput.focus();
+    return;
+  }
   if (!terms.checked) {
     terms.reportValidity();
     terms.focus();
@@ -174,6 +180,7 @@ async function chooseChannel(channel) {
   const payload = {
     projectType: selected("project"),
     materialsStatus: selected("brand"),
+    taskDescription: taskInput.value.trim(),
     caseConsent: selected("case"),
     channel: channel.toLowerCase() === "почта" ? "email" : channel.toLowerCase(),
     termsAccepted: true,

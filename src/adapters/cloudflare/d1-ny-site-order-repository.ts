@@ -107,6 +107,7 @@ interface AdminProjectRow {
   package_code: string;
   project_type: string | null;
   materials_status: string | null;
+  task_description: string | null;
   status: string;
   queue_position: number;
   start_window_start: string | null;
@@ -122,6 +123,7 @@ interface ProjectRow {
   effective_package_code: string;
   project_type: string | null;
   materials_status: string | null;
+  task_description: string | null;
   queue_position: number;
   start_window_start: string | null;
   start_window_end: string | null;
@@ -385,6 +387,7 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       effectivePackageCode: input.certificate.packageCode,
       projectType: input.activation.projectType,
       materialsStatus: input.activation.materialsStatus,
+      taskDescription: input.activation.taskDescription,
       queuePosition: 0,
       createdAt: input.activatedAt,
       updatedAt: input.activatedAt,
@@ -409,8 +412,8 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
     const insertProject = this.database.prepare(`
       INSERT INTO ny_site_projects (
         id, certificate_id, organization_id, status, effective_package_code,
-        project_type, materials_status, queue_position, created_at, updated_at
-      ) VALUES (?, ?, ?, 'queued', ?, ?, ?, 0, ?, ?)
+        project_type, materials_status, task_description, queue_position, created_at, updated_at
+      ) VALUES (?, ?, ?, 'queued', ?, ?, ?, ?, 0, ?, ?)
     `).bind(
       projectId,
       input.certificate.id,
@@ -418,6 +421,7 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       project.effectivePackageCode,
       input.activation.projectType,
       input.activation.materialsStatus,
+      input.activation.taskDescription,
       input.activatedAt,
       input.activatedAt,
     );
@@ -494,7 +498,7 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
   async listAdminProjects(organizationId: string, limit: number): Promise<AdminProject[]> {
     const rows = await this.database.prepare(`
       SELECT p.id, c.code AS certificate_code, o.recipient_name, c.package_code,
-             p.project_type, p.materials_status, p.status, p.queue_position,
+             p.project_type, p.materials_status, p.task_description, p.status, p.queue_position,
              p.start_window_start, p.start_window_end, p.created_at
       FROM ny_site_projects p
       JOIN ny_site_certificates c ON c.id = p.certificate_id
@@ -611,7 +615,7 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
   private async findAdminProjectById(projectId: string, organizationId: string): Promise<AdminProject | null> {
     const row = await this.database.prepare(`
       SELECT p.id, c.code AS certificate_code, o.recipient_name, c.package_code,
-             p.project_type, p.materials_status, p.status, p.queue_position,
+             p.project_type, p.materials_status, p.task_description, p.status, p.queue_position,
              p.start_window_start, p.start_window_end, p.created_at
       FROM ny_site_projects p
       JOIN ny_site_certificates c ON c.id = p.certificate_id
@@ -945,6 +949,7 @@ function mapAdminProject(row: AdminProjectRow): AdminProject {
     packageCode: row.package_code as PackageCode,
     ...(row.project_type === null ? {} : { projectType: row.project_type as ProjectType }),
     ...(row.materials_status === null ? {} : { materialsStatus: row.materials_status as MaterialsStatus }),
+    ...(row.task_description === null ? {} : { taskDescription: row.task_description }),
     status: row.status as ProjectStatus,
     queuePosition: row.queue_position,
     ...(row.start_window_start === null ? {} : { startWindowStart: row.start_window_start }),

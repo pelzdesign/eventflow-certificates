@@ -159,6 +159,9 @@ ny_site_certificates 1 ─── N ny_site_events
 | `organization_id` | TEXT | NOT NULL | Организация |
 | `status` | TEXT | CHECK: `queued`, `brief`, `in_progress`, `delivered`, `case_pending`, `case_published`, `cancelled` | Статус |
 | `effective_package_code` | TEXT | CHECK: `landing`, `site`, `catalog` | Текущий объём с учётом апгрейдов |
+| `project_type` | TEXT | NULL; `landing`, `site`, `catalog`, `other` | Тип проекта из анкеты |
+| `materials_status` | TEXT | NULL; `yes`, `no`, `progress` | Наличие материалов |
+| `task_description` | TEXT | NULL | Краткое описание задачи от получателя |
 | `queue_position` | INTEGER | ≥ 0 | Позиция |
 | `start_window_start` | TEXT | NULL | Начало окна |
 | `start_window_end` | TEXT | NULL | Конец окна |

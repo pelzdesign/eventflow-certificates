@@ -16,6 +16,7 @@ const PROJECT_TYPES = new Set<ProjectType>(["landing", "site", "catalog", "other
 const MATERIALS = new Set<MaterialsStatus>(["yes", "no", "progress"]);
 const CASE_CONSENTS = new Set<CaseConsent>(["open", "anonymous", "refused"]);
 const CHANNELS = new Set<Channel>(["vk", "telegram", "max", "email"]);
+const TASK_DESCRIPTION_MAX = 280;
 
 export interface ActivationDependencies {
   repository: NySiteOrderRepositoryPort;
@@ -75,10 +76,14 @@ export async function activateCertificate(
   }
   if (!isChannel(input.channel)) throw new Error("INVALID_CHANNEL");
 
+  const taskDescription = typeof input.taskDescription === "string" ? input.taskDescription.trim() : "";
+  if (!taskDescription) throw new Error("TASK_DESCRIPTION_REQUIRED");
+  if (taskDescription.length > TASK_DESCRIPTION_MAX) throw new Error("TASK_DESCRIPTION_TOO_LONG");
+
   return dependencies.repository.activateCertificate({
     certificate: view.certificate,
     organizationId: view.organizationId,
-    activation: input,
+    activation: { ...input, taskDescription },
     termsVersion: CURRENT_OFFER_VERSION,
     activatedAt: dependencies.runtime.now().toISOString(),
   });
@@ -98,6 +103,9 @@ export function isActivationInput(value: unknown): value is ActivationInput {
   const record = value as Record<string, unknown>;
   return PROJECT_TYPES.has(record.projectType as ProjectType)
     && MATERIALS.has(record.materialsStatus as MaterialsStatus)
+    && typeof record.taskDescription === "string"
+    && record.taskDescription.trim().length > 0
+    && record.taskDescription.trim().length <= TASK_DESCRIPTION_MAX
     && CASE_CONSENTS.has(record.caseConsent as CaseConsent)
     && record.caseConsent !== "unknown"
     && CHANNELS.has(record.channel as Channel);

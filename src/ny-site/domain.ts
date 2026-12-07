@@ -100,6 +100,7 @@ export interface Project {
   effectivePackageCode: PackageCode;
   projectType?: ProjectType;
   materialsStatus?: MaterialsStatus;
+  taskDescription?: string;
   queuePosition: number;
   startWindowStart?: string;
   startWindowEnd?: string;
@@ -118,6 +119,7 @@ export interface CertificateView {
 export interface ActivationInput {
   projectType: ProjectType;
   materialsStatus: MaterialsStatus;
+  taskDescription: string;
   caseConsent: Exclude<CaseConsent, "unknown">;
   channel: Channel;
 }
@@ -149,6 +151,7 @@ export interface AdminProject {
   packageCode: PackageCode;
   projectType?: ProjectType;
   materialsStatus?: MaterialsStatus;
+  taskDescription?: string;
   status: ProjectStatus;
   queuePosition: number;
   startWindowStart?: string;

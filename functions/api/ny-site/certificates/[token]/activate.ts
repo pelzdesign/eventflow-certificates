@@ -42,6 +42,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
         effectivePackageCode: result.project.effectivePackageCode,
         projectType: result.project.projectType ?? null,
         materialsStatus: result.project.materialsStatus ?? null,
+        taskDescription: result.project.taskDescription ?? null,
       },
     }, 200);
   } catch (error) {
