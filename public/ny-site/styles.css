@@ -534,28 +534,24 @@ a { color: inherit; }
   place-items: center;
   overflow: hidden;
   isolation: isolate;
-  background: #050b12;
+  background: #2a1222 url("assets/velvet-bg.jpg") center / cover no-repeat;
 }
 .ny-scene.is-finished { opacity: 0; pointer-events: none; }
 
-.ny-sky {
+.ny-sky { display: none; }
+.ny-aurora { display: none; }
+.ny-tree {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(130% 80% at 50% 112%, #173a3f 0%, #0a1c2a 46%, #050b12 100%),
-    linear-gradient(180deg, #04080f 0%, #071426 55%, #0b1e2a 100%);
-}
-.ny-aurora {
-  position: absolute;
-  inset: -18% -10% auto -10%;
-  height: 70%;
-  background:
-    radial-gradient(45% 62% at 22% 42%, rgba(96, 214, 190, .3), transparent 70%),
-    radial-gradient(42% 58% at 72% 30%, rgba(120, 156, 230, .26), transparent 72%),
-    radial-gradient(35% 46% at 50% 16%, rgba(214, 178, 106, .16), transparent 70%);
-  filter: blur(20px);
-  opacity: .88;
-  animation: aurora 22s ease-in-out infinite alternate;
+  z-index: 2;
+  left: 50%;
+  bottom: -4%;
+  width: min(48vw, 620px);
+  height: auto;
+  transform: translateX(-50%);
+  opacity: .94;
+  filter: drop-shadow(0 40px 80px rgba(0, 0, 0, .45));
+  pointer-events: none;
+  user-select: none;
 }
 @keyframes aurora {
   from { transform: translate3d(-2%, 0, 0) scale(1); }
@@ -564,6 +560,7 @@ a { color: inherit; }
 .ny-stars {
   position: absolute;
   inset: 0;
+  opacity: .65;
   background-image:
     radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.8), transparent 100%),
     radial-gradient(1px 1px at 28% 8%, rgba(255,255,255,.55), transparent 100%),
@@ -573,17 +570,7 @@ a { color: inherit; }
     radial-gradient(1.5px 1.5px at 89% 9%, rgba(255,255,255,.55), transparent 100%),
     radial-gradient(1px 1px at 8% 40%, rgba(255,255,255,.4), transparent 100%),
     radial-gradient(1px 1px at 93% 38%, rgba(255,255,255,.45), transparent 100%);
-  opacity: .8;
-}
-.ny-forest {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: min(42vh, 360px);
-  fill: #06100d;
-  opacity: .9;
+  opacity: .65;
 }
 .ny-snow { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
 .ny-flake {
@@ -629,6 +616,14 @@ a { color: inherit; }
   text-align: center;
   transition: opacity .45s ease, transform .45s ease;
 }
+.ny-clearing::before {
+  content: "";
+  position: absolute;
+  inset: -8% -18%;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 36%, rgba(42, 18, 34, .78) 0%, rgba(42, 18, 34, .42) 46%, transparent 72%);
+  pointer-events: none;
+}
 .ny-kicker {
   margin: 0 0 14px;
   color: rgba(214, 178, 106, .9);
@@ -640,6 +635,7 @@ a { color: inherit; }
 .ny-title {
   margin: 0;
   color: #f8f1e3;
+  text-shadow: 0 2px 30px rgba(42, 18, 34, .72);
   font-family: var(--display);
   font-size: clamp(38px, 6vw, 62px);
   font-weight: 400;
@@ -666,7 +662,9 @@ a { color: inherit; }
   inset: 0;
   overflow: hidden;
   border-radius: 5px;
-  background: linear-gradient(160deg, #f5ead6 0%, #dfcaa7 55%, #c8ad82 100%);
+  background:
+    linear-gradient(160deg, rgba(245, 234, 214, .55), rgba(223, 202, 167, .55)),
+    url("assets/paper-ivory.jpg") center / cover;
   box-shadow: inset 0 0 0 1px rgba(122, 92, 48, .35), 0 26px 60px rgba(0, 0, 0, .45);
 }
 .ny-envelope__body::after {
@@ -756,7 +754,9 @@ a { color: inherit; }
   overflow: auto;
   padding: 38px 34px 30px;
   color: var(--ink);
-  background: linear-gradient(180deg, #fcf7ed 0%, #f0e5d1 100%);
+  background:
+    linear-gradient(180deg, rgba(252, 247, 237, .90) 0%, rgba(240, 229, 209, .94) 100%),
+    url("assets/paper-ivory.jpg") center / cover;
   border-radius: 4px;
   box-shadow: 0 40px 100px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(150, 118, 70, .3);
   opacity: 0;
@@ -1014,6 +1014,7 @@ a { color: inherit; }
   .site-foot { width: calc(100% - 32px); flex-direction: column; gap: 6px; padding: 20px 0; }
 
   .ny-head { width: calc(100% - 32px); padding: 16px 0; }
+  .ny-tree { width: 78vw; bottom: -1%; }
   .ny-clearing { padding-top: 76px; }
   .ny-title { font-size: clamp(36px, 10.5vw, 48px); }
   .ny-envelope { width: min(78vw, 300px); margin-top: 30px; }
