@@ -43,6 +43,7 @@
 | [data-model.md](./data-model.md) | Таблицы, связи, ограничения, переходы |
 | [content.md](./content.md) | Все текстовые блоки и ключи |
 | [storyboard.md](./storyboard.md) | Раскадровка: промо, лендинг, покупка, подарок |
+| [implementation-status.md](./implementation-status.md) | Что из финальной контент-карты уже внедрено, а что нет |
 | [design-brief.md](./design-brief.md) | Направление, материалы, форматы |
 | [prompts-nano-banana.md](./prompts-nano-banana.md) | Промпты для макро-дуги и бумаги (без сцен) |
 | [image-plan.md](./image-plan.md) | Архив фото-сценной ветки — не использовать |
