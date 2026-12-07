@@ -15,6 +15,7 @@
 | [image-plan.md](./image-plan.md) | Все места под изображения и промпты для Nano Banana Pro |
 | [digital-concept.md](./digital-concept.md) | Минималистичный digital-концепт «2027 загружается» и знак-дуга |
 | [prompts-nano-banana.md](./prompts-nano-banana.md) | Промпты для генерации фонов и текстур |
+| [storyboard.md](./storyboard.md) | Покадровая раскадровка: промо, лендинг, покупка, подарок |
 
 ## Прототип
 
