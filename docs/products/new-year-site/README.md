@@ -12,6 +12,7 @@
 | [data-model.md](./data-model.md) | Таблицы, связи, ограничения, переходы |
 | [content.md](./content.md) | Все текстовые блоки и ключи для редизайна |
 | [design-brief.md](./design-brief.md) | Направление, материалы, форматы, фотореалистичная подача |
+| [image-plan.md](./image-plan.md) | Все места под изображения и промпты для Nano Banana Pro |
 
 ## Прототип
 
