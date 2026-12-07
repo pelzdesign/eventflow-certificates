@@ -101,43 +101,29 @@
 - giant 2027;
 - минимум текста.
 
-## 5. Фотореализм без сложных сцен
+## 5. Изображения почти не нужны
 
-Вместо 10 сюжетных фотографий — 4–5 макро-текстур:
+Минимализм держится на типографике, дуге и цвете. Сюжетные фото со столом, свечами, подарками и мятым бархатом **не используем** — они не про digital-продукт.
 
-- сливовый бархат;
-- серебристый глиттер;
-- золотая фольга на бумаге;
-- ivory cotton;
-- макро дуги в фольге.
+Что нужно:
 
-Этого достаточно, чтобы веб и соцсети выглядели тактильно и дорого. Сцены со столом, свечами и подарками можно добавить позже, но они не обязательны.
+- макро-дуга в фольге — деталь продукта и соцсети;
+- макро-дуга из глиттера — соцсети;
+- плоская бумажная фактура — опционально;
+- реальное фото напечатанного сертификата — после пробной печати.
 
-## 6. Промпты для текстур
+Финальный фотореализм — это **фотография настоящей бумаги и фольги**, а не AI-сцена.
 
-### `texture-plum-velvet`
+Промпты: [prompts-nano-banana.md](./prompts-nano-banana.md).
 
-> Photorealistic macro photograph of deep plum velvet fabric, 4K. Soft folds, rich aubergine color, fine pile, gentle raking light from upper left, deep shadows, no objects, no text, no logos.
+## 6. Что не генерируем
 
-### `texture-silver-glitter`
-
-> Photorealistic macro photograph of fine silver glitter on a dark plum surface, 4K. Dense metallic particles, tiny specular highlights, shallow depth of field, soft directional light, luxurious, no text, no logos.
-
-### `texture-gold-foil`
-
-> Photorealistic macro photograph of champagne-gold foil stamped on warm ivory cotton paper, 4K. Thin embossed arc, visible paper fibers, raking light, subtle shadow, no text, no logos.
-
-### `texture-ivory-paper`
-
-> Photorealistic macro photograph of warm ivory cotton paper, 4K. Visible fibers, soft deckled edge, even daylight, no objects, no text, flat for background use.
-
-### `spinner-foil-macro`
-
-> Photorealistic macro still life, 4K. A circular loading arc with a gap, embossed in champagne-gold foil on ivory cotton paper. Raking warm light, crisp foil edge, soft paper shadow, minimal composition, no text, no logos.
-
-### `spinner-glitter-macro`
-
-> Photorealistic macro still life, 4K. A circular loading arc made of fine silver glitter on deep plum velvet. Sparkling particles, shallow depth of field, cinematic light, luxurious, minimal, no text, no logos.
+- столы с подарками;
+- свечи и хвою как сюжет;
+- мятый бархат;
+- ёлочные шары;
+- Санту, оленей, ёлки;
+- текст, логотипы, QR.
 
 ## 7. Что нужно решить
 
