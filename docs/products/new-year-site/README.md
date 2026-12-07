@@ -14,6 +14,7 @@
 | [design-brief.md](./design-brief.md) | Направление, материалы, форматы, фотореалистичная подача |
 | [image-plan.md](./image-plan.md) | Все места под изображения и промпты для Nano Banana Pro |
 | [digital-concept.md](./digital-concept.md) | Минималистичный digital-концепт «2027 загружается» и знак-дуга |
+| [prompts-nano-banana.md](./prompts-nano-banana.md) | Промпты для генерации фонов и текстур |
 
 ## Прототип
 
