@@ -27,7 +27,7 @@ const MAX_SOURCE = 80;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function isPackageCode(value: unknown): value is PackageCode {
-  return value === "landing" || value === "site" || value === "catalog";
+  return value === "visit" || value === "landing" || value === "site" || value === "catalog";
 }
 
 export async function createBaseOrder(

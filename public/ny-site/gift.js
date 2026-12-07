@@ -1,11 +1,12 @@
 const PACKAGE_ITEMS = {
+  visit: ["1 страница, 3–4 блока", "Дизайн + сборка", "Адаптив и кнопки связи", "Домен на 1 год"],
   landing: ["1 страница, до 6 секций", "Дизайн + сборка", "Адаптив и форма", "Домен на 1 год"],
   site: ["До 4 страниц", "Дизайн + сборка", "Адаптив и формы", "Домен на 1 год"],
   catalog: ["Каталог без лимита карточек", "Один шаблон, без админки", "Telegram-бот для заявок", "Домен на 1 год"],
 };
-const PACKAGE_TITLES = { landing: "Лендинг", site: "Сайт", catalog: "Каталог + бот" };
+const PACKAGE_TITLES = { visit: "Визитка", landing: "Лендинг", site: "Сайт", catalog: "Каталог + бот" };
 const CASE_LABELS = { open: "открытый кейс", anonymous: "анонимный кейс", refused: "без кейса" };
-const PROJECT_LABELS = { landing: "Лендинг", site: "Сайт", catalog: "Каталог + бот", other: "Другое" };
+const PROJECT_LABELS = { visit: "Визитка", landing: "Лендинг", site: "Сайт", catalog: "Каталог + бот", other: "Другое" };
 const PROJECT_STATUS = { queued: "в очереди", brief: "бриф", in_progress: "в работе", delivered: "сдан", case_pending: "кейс на согласовании", case_published: "кейс опубликован" };
 
 const token = new URLSearchParams(location.search).get("token");
@@ -80,10 +81,8 @@ function applyCertificate(data) {
   document.getElementById("package-list").innerHTML = html;
   document.getElementById("summary-list").innerHTML = html;
 
-  if (packageCode === "catalog") {
-    const catalogRadio = form.querySelector('input[name="project"][value="catalog"]');
-    if (catalogRadio) catalogRadio.checked = true;
-  }
+  const packageRadio = form.querySelector(`input[name="project"][value="${packageCode}"]`);
+  if (packageRadio) packageRadio.checked = true;
 
   if (certificate.status === "expired") {
     activate.disabled = true;

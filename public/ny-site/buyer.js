@@ -1,10 +1,11 @@
 const PACKAGES = {
+  visit: { title: "Визитка", price: "15 000 ₽", value: "30 000 ₽" },
   landing: { title: "Лендинг", price: "25 000 ₽", value: "50 000 ₽" },
   site: { title: "Сайт", price: "50 000 ₽", value: "100 000 ₽" },
   catalog: { title: "Каталог + бот", price: "75 000 ₽", value: "150 000 ₽" },
 };
 
-const state = { package: "landing", mode: "friend", orderId: "", busy: false };
+const state = { package: "visit", mode: "friend", orderId: "", busy: false };
 
 const packageButtons = Array.from(document.querySelectorAll(".package"));
 const recipientInput = document.getElementById("recipient");
@@ -201,5 +202,5 @@ document.addEventListener("keydown", (event) => {
 copyOrder.addEventListener("click", () => copyText(orderNumber.value));
 
 setMinDate();
-selectPackage("landing");
+selectPackage("visit");
 setMode("friend");

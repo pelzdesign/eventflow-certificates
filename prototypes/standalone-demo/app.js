@@ -1,5 +1,14 @@
 const PACKAGES = [
   {
+    id: "visit",
+    name: "Визитка",
+    buyerPrice: "15 000 ₽",
+    packageValue: "30 000 ₽",
+    duration: "7–10 дней",
+    edition: "4 сертификата",
+    items: ["1 страница, 3–4 блока", "дизайн + сборка", "адаптив и кнопки связи", "домен на 1 год"],
+  },
+  {
     id: "landing",
     name: "Лендинг",
     buyerPrice: "25 000 ₽",
@@ -31,7 +40,7 @@ const PACKAGES = [
 const state = {
   mode: "buyer",
   recipientStage: "envelope",
-  selectedPackageId: "landing",
+  selectedPackageId: "visit",
   recipient: "Анна",
   buyer: "Михаил",
   greeting: "Пусть новый год начнётся с сильного проекта, который будет работать на тебя каждый день.",
@@ -114,6 +123,8 @@ function renderAll() {
   document.getElementById("act-summary-recipient").textContent = recipient;
   document.getElementById("act-summary-code").textContent = state.code;
   document.getElementById("success-title").textContent = `Отлично, ${recipient}! Мы получили вашу заявку.`;
+  const projectRadio = document.querySelector(`input[name="projectType"][value="${pkg.id}"]`);
+  if (projectRadio) projectRadio.checked = true;
 
   document.getElementById("print-recipient").textContent = recipient;
   document.getElementById("print-package").textContent = `Пакет «${pkg.name}»`;

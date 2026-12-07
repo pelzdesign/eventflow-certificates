@@ -71,6 +71,20 @@ test("base order uses server price for the selected package", async () => {
   assert.equal(order.payerType, "buyer");
 });
 
+test("visit package uses half-price server amounts", async () => {
+  const repository = new FakeRepository();
+  const order = await createBaseOrder({
+    organizationId: "org-1",
+    buyerName: "Михаил",
+    buyerEmail: "buyer@example.com",
+    recipientName: "Анна",
+    packageCode: "visit",
+  }, { repository, runtime });
+  assert.equal(order.packageCode, "visit");
+  assert.equal(order.amountMinor, 1_500_000);
+  assert.equal(order.packageValueMinor, 3_000_000);
+});
+
 test("self gift uses buyer as recipient and skips greeting/reminder", async () => {
   const repository = new FakeRepository();
   const order = await createBaseOrder({

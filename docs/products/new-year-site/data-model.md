@@ -47,7 +47,7 @@ ny_site_certificates 1 ─── N ny_site_events
 | `greeting` | TEXT | NULL, до 220 символов | Поздравление; только для «Другу» |
 | `is_self_gift` | INTEGER | 0/1, default 0 | Сценарий «Себе» |
 | `self_note` | TEXT | NULL, до 220 символов | Заметка для себя; только для «Себе» |
-| `package_code` | TEXT | CHECK: `landing`, `site`, `catalog`, NULL | Пакет |
+| `package_code` | TEXT | CHECK: `visit`, `landing`, `site`, `catalog`, NULL | Пакет |
 | `package_value_minor` | INTEGER | ≥ 0 | Ценность пакета на момент покупки |
 | `amount_minor` | INTEGER | > 0 | Сумма к оплате |
 | `currency` | TEXT | `RUB` | Валюта |
@@ -118,7 +118,7 @@ ny_site_certificates 1 ─── N ny_site_events
 | `order_id` | TEXT | FK → orders.id, UNIQUE, NOT NULL | Базовый заказ |
 | `public_token` | TEXT | UNIQUE, NOT NULL | Токен ссылки |
 | `code` | TEXT | UNIQUE, NOT NULL | Номер `EF-2027-0001` |
-| `package_code` | TEXT | CHECK: `landing`, `site`, `catalog` | Базовый пакет |
+| `package_code` | TEXT | CHECK: `visit`, `landing`, `site`, `catalog` | Базовый пакет |
 | `package_value_minor` | INTEGER | ≥ 0 | Ценность |
 | `recipient_name` | TEXT | NOT NULL | Получатель |
 | `status` | TEXT | CHECK: `issued`, `viewed`, `channel_clicked`, `activated`, `expired`, `cancelled`, `replaced` | Статус |
@@ -161,8 +161,8 @@ ny_site_certificates 1 ─── N ny_site_events
 | `certificate_id` | TEXT | FK → certificates.id, UNIQUE, NOT NULL | Сертификат |
 | `organization_id` | TEXT | NOT NULL | Организация |
 | `status` | TEXT | CHECK: `queued`, `brief`, `in_progress`, `delivered`, `case_pending`, `case_published`, `cancelled` | Статус |
-| `effective_package_code` | TEXT | CHECK: `landing`, `site`, `catalog` | Текущий объём с учётом апгрейдов |
-| `project_type` | TEXT | NULL; `landing`, `site`, `catalog`, `other` | Тип проекта из анкеты |
+| `effective_package_code` | TEXT | CHECK: `visit`, `landing`, `site`, `catalog` | Текущий объём с учётом апгрейдов |
+| `project_type` | TEXT | NULL; `visit`, `landing`, `site`, `catalog`, `other` | Тип проекта из анкеты |
 | `materials_status` | TEXT | NULL; `yes`, `no`, `progress` | Наличие материалов |
 | `task_description` | TEXT | NULL | Краткое описание задачи от получателя |
 | `queue_position` | INTEGER | ≥ 0 | Позиция |

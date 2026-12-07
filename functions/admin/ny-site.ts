@@ -55,7 +55,7 @@ a{color:#4f46e5}.link{display:inline-block;margin-top:5px;font-size:10px;word-br
 const $=id=>document.getElementById(id);
 const labels={awaiting_payment:'ждёт оплаты',paid:'оплачен',issued:'сертификат выпущен',cancelled:'отменён',refunded:'возврат',draft:'черновик',viewed:'просмотрен',channel_clicked:'выбран канал',activated:'активирован',expired:'истёк',replaced:'заменён',queued:'в очереди',brief:'бриф',in_progress:'в работе',delivered:'сдан',case_pending:'кейс на согласовании',case_published:'кейс опубликован',approved:'согласован',declined:'отклонён',published:'опубликован',pending_approval:'на согласовании',pending:'ожидает',sent:'отправлено',skipped:'пропущено',failed:'ошибка'};
 const reminderLabels={buyer_day_3:'через 3 дня',buyer_day_10:'через 10 дней',buyer_day_30:'через 30 дней'};
-const projects={landing:'Лендинг',site:'Сайт',catalog:'Каталог + бот'};
+const projects={visit:'Визитка',landing:'Лендинг',site:'Сайт',catalog:'Каталог + бот'};
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(value){return new Intl.NumberFormat('ru-RU').format(Math.round(value/100))+' ₽'}
 function date(value){return value?new Date(value).toLocaleDateString('ru-RU'):'—'}

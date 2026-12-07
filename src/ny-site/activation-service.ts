@@ -12,7 +12,7 @@ import type {
 import { CURRENT_OFFER_VERSION } from "./domain.js";
 import type { NySiteOrderRepositoryPort, NySiteRuntimePorts } from "../ports/ny-site-order-repository.js";
 
-const PROJECT_TYPES = new Set<ProjectType>(["landing", "site", "catalog", "other"]);
+const PROJECT_TYPES = new Set<ProjectType>(["visit", "landing", "site", "catalog", "other"]);
 const MATERIALS = new Set<MaterialsStatus>(["yes", "no", "progress"]);
 const CASE_CONSENTS = new Set<CaseConsent>(["open", "anonymous", "refused"]);
 const CHANNELS = new Set<Channel>(["vk", "telegram", "max", "email"]);

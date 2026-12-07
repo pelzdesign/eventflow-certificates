@@ -1,4 +1,4 @@
-export const PACKAGE_CODES = ["landing", "site", "catalog"] as const;
+export const PACKAGE_CODES = ["visit", "landing", "site", "catalog"] as const;
 export type PackageCode = (typeof PACKAGE_CODES)[number];
 
 export interface PackageDefinition {
@@ -10,6 +10,7 @@ export interface PackageDefinition {
 
 /** Server-owned price list. The client never supplies amounts. */
 export const PACKAGES: Record<PackageCode, PackageDefinition> = {
+  visit: { code: "visit", title: "Визитка", buyerAmountMinor: 1_500_000, valueMinor: 3_000_000 },
   landing: { code: "landing", title: "Лендинг", buyerAmountMinor: 2_500_000, valueMinor: 5_000_000 },
   site: { code: "site", title: "Сайт", buyerAmountMinor: 5_000_000, valueMinor: 10_000_000 },
   catalog: { code: "catalog", title: "Каталог + бот", buyerAmountMinor: 7_500_000, valueMinor: 15_000_000 },
@@ -92,7 +93,7 @@ export interface Certificate {
   updatedAt: string;
 }
 
-export type ProjectType = "landing" | "site" | "catalog" | "other";
+export type ProjectType = "visit" | "landing" | "site" | "catalog" | "other";
 export type MaterialsStatus = "yes" | "no" | "progress";
 export type ProjectStatus = "queued" | "brief" | "in_progress" | "delivered" | "case_pending" | "case_published" | "cancelled";
 
