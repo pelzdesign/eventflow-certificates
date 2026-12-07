@@ -50,7 +50,7 @@ function applyCertificate(data) {
   setText("[data-recipient]", certificate.recipientName);
   setText("[data-sender]", data.buyerName);
   setText("#package-title", PACKAGE_TITLES[packageCode] ?? packageCode);
-  setText("#package-lead", (PACKAGE_TITLES[packageCode] ?? packageCode).toLowerCase());
+  setText("#package-lead", PACKAGE_TITLES[packageCode] ?? packageCode);
   setText("#package-value", money(certificate.packageValueMinor));
   setText("#summary-package", PACKAGE_TITLES[packageCode] ?? packageCode);
   setText("#summary-value", money(certificate.packageValueMinor));
