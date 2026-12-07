@@ -1,5 +1,8 @@
 # EventFlow Certificates
 
+> **Новогодний сертификат «Сайт за полцены»:** начните с [START-HERE.md](./START-HERE.md).
+> Это единая точка входа для людей и ИИ-агентов.
+
 Independent digital certificates module for EventFlow. The module owns certificate business logic, templates, public read-only pages, lifecycle and operation history. EventFlow owns user identities, organizations, membership, authentication, roles and permissions.
 
 ## Current implementation

@@ -1,0 +1,158 @@
+# START HERE — новогодний сертификат «Сайт за полцены»
+
+Это единственная точка входа для ИИ-агента. Прочитайте этот файл, затем `AGENTS.md` и документы по ссылкам.
+
+## 1. Что мы делаем
+
+Подарочный сертификат **«Сайт за полцены»** на дизайн и сборку сайта.
+
+- **Покупатель** выбирает пакет и платит половину.
+- **Получатель** получает то, что ему подарили: конкретный пакет, без обязательных доплат.
+- После активации менеджер связывается с получателем, брифует и ставит проект в очередь.
+- Цель акции — продажи и **кейсы** для портфолио.
+
+Важно: пакет выбирает **покупатель**, а не получатель. Формулировка «получатель выбирает пакет» — ошибка.
+
+## 2. Где что лежит
+
+| Репозиторий | Ветка | Что внутри |
+|---|---|---|
+| `pelzdesign/eventflow-certificates` | `feat/new-year-site-certificate-prototype` | Продукт: API, D1, страницы, админка, PDF, тесты, документы |
+| `pelzdesign/pelzdesign` | `ny-block` | Статический сайт: промо-блок `promo.html` для утверждения |
+
+Оба репозитория могут быть приватными. Агенту нужен доступ к обоим.
+
+### Продукт
+
+- дерево: https://github.com/pelzdesign/eventflow-certificates/tree/feat/new-year-site-certificate-prototype
+- инструкция агента: https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/AGENTS.md
+- индекс документов: https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/README.md
+
+### Сайт
+
+- дерево: https://github.com/pelzdesign/pelzdesign/tree/ny-block
+- инструкция агента: https://github.com/pelzdesign/pelzdesign/blob/ny-block/AGENTS.md
+- промо: https://github.com/pelzdesign/pelzdesign/blob/ny-block/PROMO.md
+- страница: https://github.com/pelzdesign/pelzdesign/blob/ny-block/promo.html
+- стили: https://github.com/pelzdesign/pelzdesign/blob/ny-block/promo.css
+- фото: https://github.com/pelzdesign/pelzdesign/blob/ny-block/images/ny-santa.webp
+
+## 3. Живые превью
+
+- покупатель: https://ny-site-certificates-preview.pages.dev/ny-site/
+- админка: https://ny-site-certificates-preview.pages.dev/admin/ny-site
+- промо локально: `http://127.0.0.1:4176/promo.html` (запускается из папки `site`)
+- пример подарка: ссылка создаётся после ручной оплаты в админке
+
+Доступ в админку не хранится в репозитории. Логин/пароль выдаются отдельно.
+
+## 4. Что уже работает
+
+- создание заказа;
+- ручная отметка оплаты в админке;
+- выпуск сертификата;
+- страница подарка и активация;
+- микро-анкета, согласие на кейс, выбор канала;
+- PDF с QR (демо-дизайн);
+- админка: заказы, проекты, очередь, возвраты, напоминания, кейсы.
+
+## 5. Чего ещё нет
+
+- реальной онлайн-оплаты (кнопка «Оплатить» создаёт заказ, оплата подтверждается вручную);
+- автоматических писем и напоминаний (нужен Resend);
+- финального дизайна PDF и хранения PDF в R2;
+- production-авторизации EventFlow;
+- утверждённого промо-блока на главной (сейчас отдельная страница).
+
+## 6. Пакеты и правила
+
+| Пакет | Платит покупатель | Получает | Срок |
+|---|---:|---:|---|
+| Лендинг | 25 000 ₽ | 50 000 ₽ | 14–18 дней |
+| Сайт | 50 000 ₽ | 100 000 ₽ | 3–4 недели |
+| Каталог + бот | 75 000 ₽ | 150 000 ₽ | 4–6 недель |
+
+- half-price только для полных пакетов;
+- допы и дополнительные страницы — по полной;
+- апгрейд уровня — 50% разницы;
+- база без обязательных доплат;
+- 6 сертификатов, по 2 на пакет;
+- 90 дней приоритетной активации, 12 месяцев срок действия.
+
+## 7. Документы продукта
+
+Читать по порядку:
+
+1. [AGENTS.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/AGENTS.md)
+2. [README продукта](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/README.md)
+3. [product.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/product.md) — пакеты, очередь, путь, статусы
+4. [logic.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/logic.md) — правила, деньги, кейс, сроки
+5. [offer.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/offer.md) — оферта
+6. [data-model.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/data-model.md) — таблицы и переходы
+7. [content.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/content.md) — все тексты
+8. [storyboard.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/storyboard.md) — раскадровка
+
+Дизайн:
+
+- [design-brief.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/design-brief.md)
+- [prompts-nano-banana.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/prompts-nano-banana.md)
+- `image-plan.md`, `digital-concept.md` — **архив**, не использовать как актуальную инструкцию.
+
+## 8. Код продукта
+
+- страницы: https://github.com/pelzdesign/eventflow-certificates/tree/feat/new-year-site-certificate-prototype/public/ny-site
+- API: https://github.com/pelzdesign/eventflow-certificates/tree/feat/new-year-site-certificate-prototype/functions/api/ny-site
+- админка: https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/functions/admin/ny-site.ts
+- домен/сервисы: https://github.com/pelzdesign/eventflow-certificates/tree/feat/new-year-site-certificate-prototype/src/ny-site
+- репозиторий заказов: https://github.com/pelzdesign/eventflow-certificates/tree/feat/new-year-site-certificate-prototype/src/adapters/cloudflare
+- миграции: https://github.com/pelzdesign/eventflow-certificates/tree/feat/new-year-site-certificate-prototype/migrations
+- тесты: https://github.com/pelzdesign/eventflow-certificates/tree/feat/new-year-site-certificate-prototype/tests
+- конфиг Cloudflare: https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/wrangler.toml
+
+## 9. Дизайн: актуальное направление
+
+- промо: **«Подари» → «сайт за полцены»**;
+- цена-доказательство: ~~50 000 ₽~~ → 25 000 ₽, подпись «лендинг»;
+- фото автора с подарками большое; верх выше заголовка, низ уходит под ленту;
+- маленький сертификат выглядывает из-за подарков;
+- тонкая полоса загрузки — digital-акцент;
+- в продукте/PDF: бумажный лист на текстурном фоне, монохромная ёлка заходит на бумагу;
+- печатный PDF — светлый, без плотных заливок; цифровой — тёмный.
+
+Отклонено:
+
+- восьмиконечная звезда;
+- дуга загрузки как главный знак;
+- сюжетные фото со столом, свечами, подарками;
+- мятый бархат.
+
+## 10. Правила для агента
+
+1. Не пушить в `main`.
+2. Не менять цены, оферту и правила кейса без согласования.
+3. Не писать «получатель выбирает пакет».
+4. Не писать «это подарок» как слоган.
+5. Не добавлять столы, свечи, мятый бархат, дугу.
+6. Не обещать автоматическую оплату/письма, пока не подключены.
+7. Не коммитить секреты, cookies, тестовые PDF.
+8. После изменений — build + tests; для UI — desktop/mobile скриншоты.
+
+## 11. Команды
+
+```bash
+npm test --prefix eventflow-certificates
+npm run --prefix eventflow-certificates build
+```
+
+```bash
+cd eventflow-certificates
+npx wrangler pages deploy public --project-name ny-site-certificates-preview --branch preview --commit-dirty=true
+```
+
+## 12. Что делать дальше
+
+1. Согласовать промо-блок.
+2. Собрать посты для соцсетей из промо.
+3. Сделать печатный сертификат: бумага + ёлка, без плотных заливок.
+4. Подключить реальную оплату и Resend.
+5. Перенести промо в `index.html` только после утверждения.
