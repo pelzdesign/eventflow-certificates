@@ -39,6 +39,30 @@
 
 Не вводим второй герой-мотив. Всё остальное — хвоя, игрушки, подарки — поддержка.
 
+## 2.1. Что берём из референса с тёмным шаром
+
+Новый референс усиливает три вещи:
+
+- **тёмная театральная сцена** — не просто стол, а глубина, в которой светится подарок;
+- **стеклянный шар с миниатюрным миром** — сильный образ «подарок внутри подарка»;
+- **морозная дымка, боке, снег, золотые огни** — ощущение волшебства.
+
+Берём:
+
+- тёмный фон и центральную композицию — для соцсетей, OG и цифрового PDF;
+- стеклянный шар как отдельный магический объект — для соцсетей и обложки;
+- хвою по краям кадра, морозную дымку, боке;
+- золотые огни и мягкое свечение.
+
+Не берём:
+
+- синюю палитру целиком;
+- красного козла и яркую красную заливку;
+- тяжёлый декор по всему кадру;
+- симметрию, которая мешает тексту на первом экране.
+
+Для печатного PDF всё это остаётся цифровым слоем: на бумаге — светлый фон и минимум заливок.
+
 ## 3. Печать vs цифра
 
 ### Печатный сертификат
@@ -86,6 +110,7 @@
 | `og-image` | Соцсети / превью ссылки | 1200×630 | стол, подарки, звезда | пустота под заголовок |
 | `social-square` | Пост 1:1 | 1:1, 2K | макро: звезда, лента, хвоя, бумага | без текста |
 | `social-story` | Stories 9:16 | 9:16, 2K | вертикальный вечерний стол | пустота сверху/снизу |
+| `magic-bauble` | Соцсети, OG, цифровой PDF | 1:1, 4K | стеклянный шар с миниатюрным тёплым интерьером, хвоя, снег, боке | шар в центре/справа, без текста |
 | `pdf-print-photo` | Печатный PDF, светлая полоса | 3:2, 4K | high-key: ivory-бумага, хвоя, звезда, конверт | светлый фон, без тёмных заливок |
 | `pdf-digital-cover` | Цифровой PDF | 3:2, 4K | богатый тёмный стол, свечи, игрушки | центр под текст |
 | `paper-texture` | Печать и цифра, фон | 4K | макро cotton-бумаги, волокна | ровный свет, без объектов |
@@ -96,7 +121,7 @@
 
 Добавляйте этот блок в каждый промпт:
 
-> Photorealistic editorial still life for a premium New Year design campaign. Deep aubergine and plum tones, warm ivory paper, champagne-gold accents, dark walnut, pine branches, smoked and clear glass ornaments, plum velvet ribbon, lit beeswax candles, one small eight-pointed gold star ornament. Cinematic soft window light from upper left, warm highlights, deep soft shadows, shallow depth of field, 50mm lens, f/2.0, subtle film grain, luxury magazine photography, no people, no text, no letters, no logos, no watermarks, no UI, no collage.
+> Photorealistic editorial still life for a premium New Year design campaign. Deep aubergine and plum tones, warm ivory paper, champagne-gold accents, dark walnut, pine branches, smoked and clear glass ornaments, plum velvet ribbon, lit beeswax candles, one small eight-pointed gold star ornament. Cinematic soft window light from upper left, warm highlights, deep soft shadows, shallow depth of field, 50mm lens, f/2.0, subtle film grain, luxury magazine photography, frosty bokeh and tiny floating snow dust, no people, no text, no letters, no logos, no watermarks, no UI, no collage.
 
 Негативный промпт:
 
@@ -143,6 +168,10 @@
 ### `pdf-digital-cover`
 
 > Rich dark 3:2 New Year still life, 4K. Deep plum velvet, ivory paper, champagne-gold star, pine, smoked-glass ornaments, ivory gifts, candlelight. More depth and contrast than the print version. Center calm for typography. Photorealistic, luxury, no text, no logos.
+
+### `magic-bauble`
+
+> Photorealistic 1:1 macro holiday still life, 4K. A large transparent glass Christmas bauble hanging in the foreground, filled with a miniature warm-lit room: a tiny Christmas tree, a small window, a soft golden lamp, a miniature ivory envelope. Around it: deep plum and aubergine darkness, pine branches, frost, one eight-pointed champagne-gold star, subtle snow dust and bokeh. Magical, quiet, expensive, cinematic, shallow depth of field, 85mm, f/2.0, warm highlights, deep shadows, film grain. No text, no logos, no people.
 
 ### `paper-texture`
 
