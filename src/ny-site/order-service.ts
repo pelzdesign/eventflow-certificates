@@ -36,7 +36,10 @@ export async function createBaseOrder(
 ): Promise<BaseOrder> {
   const organizationId = requireText(input.organizationId, "ORGANIZATION_REQUIRED", 120);
   const buyerName = requireText(input.buyerName, "BUYER_NAME_REQUIRED", MAX_NAME);
-  const recipientName = requireText(input.recipientName, "RECIPIENT_NAME_REQUIRED", MAX_NAME);
+  const isSelfGift = input.isSelfGift === true;
+  const recipientName = isSelfGift
+    ? buyerName
+    : requireText(input.recipientName ?? "", "RECIPIENT_NAME_REQUIRED", MAX_NAME);
   const buyerEmail = requireEmail(input.buyerEmail);
   if (!isPackageCode(input.packageCode)) throw new Error("INVALID_PACKAGE_CODE");
   const packageDefinition = PACKAGES[input.packageCode];
@@ -50,6 +53,7 @@ export async function createBaseOrder(
     buyerName,
     buyerEmail,
     recipientName,
+    isSelfGift,
     packageCode: packageDefinition.code,
     packageValueMinor: packageDefinition.valueMinor,
     amountMinor: packageDefinition.buyerAmountMinor,
@@ -59,12 +63,20 @@ export async function createBaseOrder(
     updatedAt: nowIso,
   };
 
-  const greeting = optionalText(input.greeting, MAX_GREETING, "GREETING_TOO_LONG");
-  if (greeting) record.greeting = greeting;
+  if (!isSelfGift) {
+    const greeting = optionalText(input.greeting, MAX_GREETING, "GREETING_TOO_LONG");
+    if (greeting) record.greeting = greeting;
+  }
+  if (isSelfGift) {
+    const selfNote = optionalText(input.selfNote, MAX_GREETING, "SELF_NOTE_TOO_LONG");
+    if (selfNote) record.selfNote = selfNote;
+  }
   const source = optionalText(input.source, MAX_SOURCE, "SOURCE_TOO_LONG");
   if (source) record.source = source;
-  const remindAt = optionalIsoDate(input.remindAt, "INVALID_REMIND_AT");
-  if (remindAt) record.remindAt = remindAt;
+  if (!isSelfGift) {
+    const remindAt = optionalIsoDate(input.remindAt, "INVALID_REMIND_AT");
+    if (remindAt) record.remindAt = remindAt;
+  }
 
   return dependencies.repository.createBaseOrder(record);
 }
@@ -106,6 +118,7 @@ export async function issueCertificateForPaidOrder(
     packageCode: order.packageCode,
     packageValueMinor: order.packageValueMinor,
     recipientName: order.recipientName,
+    isSelfGift: order.isSelfGift,
     issuedAt: now.toISOString(),
     expiresAt: expiresAt.toISOString(),
     activationDeadline: activationDeadline.toISOString(),

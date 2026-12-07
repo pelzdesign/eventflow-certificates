@@ -43,8 +43,10 @@ ny_site_certificates 1 ─── N ny_site_events
 | `payer_type` | TEXT | CHECK: `buyer`, `recipient` | Кто платит |
 | `buyer_name` | TEXT | NOT NULL | Имя покупателя |
 | `buyer_email` | TEXT | NOT NULL | Почта покупателя для чека и ссылки |
-| `recipient_name` | TEXT | NULL | Только для base |
-| `greeting` | TEXT | NULL, до 220 символов | Поздравление |
+| `recipient_name` | TEXT | NULL | Для base; при «Себе» = имя покупателя |
+| `greeting` | TEXT | NULL, до 220 символов | Поздравление; только для «Другу» |
+| `is_self_gift` | INTEGER | 0/1, default 0 | Сценарий «Себе» |
+| `self_note` | TEXT | NULL, до 220 символов | Заметка для себя; только для «Себе» |
 | `package_code` | TEXT | CHECK: `landing`, `site`, `catalog`, NULL | Пакет |
 | `package_value_minor` | INTEGER | ≥ 0 | Ценность пакета на момент покупки |
 | `amount_minor` | INTEGER | > 0 | Сумма к оплате |
@@ -59,6 +61,7 @@ ny_site_certificates 1 ─── N ny_site_events
 Ограничения:
 
 - `kind = base` → `base_order_id IS NULL`, `payer_type = buyer`, `recipient_name NOT NULL`, `package_code NOT NULL`.
+- `is_self_gift = 1` → `recipient_name = buyer_name`, `greeting IS NULL`, `remind_at IS NULL`, напоминания не создаются.
 - `kind IN (level_upgrade, addon)` → `base_order_id NOT NULL`, `payer_type = recipient`.
 - `amount_minor > 0`.
 - `package_code` обязателен для `base` и `level_upgrade`; для `addon` может быть NULL.

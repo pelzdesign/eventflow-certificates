@@ -4,14 +4,20 @@ const PACKAGES = {
   catalog: { title: "Каталог + бот", price: "75 000 ₽", value: "150 000 ₽" },
 };
 
-const state = { package: "landing", orderId: "", busy: false };
+const state = { package: "landing", mode: "friend", orderId: "", busy: false };
 
 const packageButtons = Array.from(document.querySelectorAll(".package"));
 const recipientInput = document.getElementById("recipient");
 const senderInput = document.getElementById("sender");
 const greetingInput = document.getElementById("greeting");
+const selfNoteInput = document.getElementById("self-note");
 const emailInput = document.getElementById("email");
 const remindInput = document.getElementById("remind");
+const recipientField = document.getElementById("recipient-field");
+const greetingField = document.getElementById("greeting-field");
+const selfNoteField = document.getElementById("self-note-field");
+const remindField = document.getElementById("remind-field");
+const modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
 const form = document.getElementById("gift-form");
 const submitButton = form.querySelector('button[type="submit"]');
 const modal = document.getElementById("modal");
@@ -37,8 +43,34 @@ function selectPackage(key) {
   document.querySelectorAll("[data-summary-value]").forEach((node) => { node.textContent = pkg.value; });
 }
 
+function setMode(mode) {
+  if (mode !== "friend" && mode !== "self") return;
+  state.mode = mode;
+  const isSelf = mode === "self";
+  modeButtons.forEach((button) => {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  recipientField.hidden = isSelf;
+  greetingField.hidden = isSelf;
+  remindField.hidden = isSelf;
+  selfNoteField.hidden = !isSelf;
+  recipientInput.required = !isSelf;
+  form.classList.toggle("is-self", isSelf);
+  recipientInput.setCustomValidity("");
+  const title = document.getElementById("gift-form-title");
+  const lead = document.getElementById("gift-form-lead");
+  title.innerHTML = isSelf ? "Добавьте заметку<br>для себя" : "Добавьте имя<br>и поздравление";
+  lead.textContent = isSelf
+    ? "Сертификат придёт на вашу почту. Ссылку можно открыть сразу или сохранить на нужный день."
+    : "Получатель увидит письмо от вас. Ссылку можно отправить сразу или поставить напоминание на нужную дату.";
+  syncPreview();
+}
+
 function syncPreview() {
-  const name = recipientInput.value.trim() || "имя";
+  const source = state.mode === "self" ? senderInput : recipientInput;
+  const name = source.value.trim() || "имя";
   document.querySelectorAll("[data-preview-name]").forEach((node) => { node.textContent = name; });
 }
 
@@ -47,7 +79,8 @@ function setMinDate() {
 }
 
 function validate() {
-  for (const input of [recipientInput, senderInput, emailInput]) {
+  const required = state.mode === "friend" ? [recipientInput, senderInput, emailInput] : [senderInput, emailInput];
+  for (const input of required) {
     if (!input.value.trim()) {
       input.reportValidity();
       input.focus();
@@ -58,7 +91,7 @@ function validate() {
     emailInput.focus();
     return false;
   }
-  if (remindInput.value) {
+  if (state.mode === "friend" && remindInput.value) {
     const chosen = new Date(`${remindInput.value}T00:00:00`);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -105,6 +138,7 @@ function errorMessage(code) {
     RECIPIENT_NAME_REQUIRED: "Укажите имя получателя.",
     INVALID_PACKAGE_CODE: "Выберите пакет.",
     GREETING_TOO_LONG: "Поздравление слишком длинное.",
+    SELF_NOTE_TOO_LONG: "Заметка слишком длинная.",
     INVALID_REMIND_AT: "Проверьте дату напоминания.",
   };
   return map[code] || "Не удалось создать заказ. Попробуйте ещё раз.";
@@ -115,6 +149,10 @@ packageButtons.forEach((button) => {
 });
 
 recipientInput.addEventListener("input", syncPreview);
+senderInput.addEventListener("input", syncPreview);
+modeButtons.forEach((button) => {
+  button.addEventListener("click", () => setMode(button.dataset.mode));
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -131,11 +169,13 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify({
         buyerName: senderInput.value.trim(),
         buyerEmail: emailInput.value.trim(),
-        recipientName: recipientInput.value.trim(),
-        greeting: greetingInput.value.trim() || undefined,
+        isSelfGift: state.mode === "self",
+        recipientName: state.mode === "friend" ? recipientInput.value.trim() : undefined,
+        greeting: state.mode === "friend" ? greetingInput.value.trim() || undefined : undefined,
+        selfNote: state.mode === "self" ? selfNoteInput.value.trim() || undefined : undefined,
         packageCode: state.package,
         source: "site",
-        remindAt: remindInput.value || undefined,
+        remindAt: state.mode === "friend" ? remindInput.value || undefined : undefined,
       }),
     });
     const data = await response.json();
@@ -162,4 +202,4 @@ copyOrder.addEventListener("click", () => copyText(orderNumber.value));
 
 setMinDate();
 selectPackage("landing");
-syncPreview();
+setMode("friend");

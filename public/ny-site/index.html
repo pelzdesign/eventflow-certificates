@@ -24,7 +24,12 @@
       <div class="hero-copy">
         <p class="eyebrow">Новогодний подарок со смыслом</p>
         <h1>Сайт,<br>который начнёт<br>работать<br>уже в январе.</h1>
-        <p class="lead">Подарите дизайн и сборку сайта на специальных условиях. Вы выбираете пакет, получатель запускает проект — без скрытых доплат за базовый объём.</p>
+        <p class="lead">Подарите дизайн и сборку сайта на специальных условиях. Вы выбираете пакет и платите половину. Получатель — друг, коллега или вы сами — запускает проект без скрытых доплат за базовый объём.</p>
+        <div class="mode-toggle hero-mode" id="hero-mode" role="group" aria-label="Кому подарить сертификат">
+          <button type="button" class="is-active" data-mode="friend">Подарить другу</button>
+          <button type="button" data-mode="self">Подарить себе</button>
+        </div>
+        <p class="mode-note">Иногда лучший подарок своему проекту — это своевременный старт</p>
         <div class="hero-meta">
           <span>Лимитированный тираж</span>
           <span>Продажи до 20 января 2027</span>
@@ -106,8 +111,8 @@
     <section class="gift" id="gift">
       <div class="gift-copy">
         <p class="eyebrow">Персональный подарок</p>
-        <h2>Добавьте имя<br>и поздравление</h2>
-        <p>Получатель увидит письмо от вас. Ссылку можно отправить сразу или поставить напоминание на нужную дату.</p>
+        <h2 id="gift-form-title">Добавьте имя<br>и поздравление</h2>
+        <p id="gift-form-lead">Получатель увидит письмо от вас. Ссылку можно отправить сразу или поставить напоминание на нужную дату.</p>
         <ul class="gift-points">
           <li>Индивидуальная ссылка, не общая акция</li>
           <li>Напоминание покупателю — не автоотправка</li>
@@ -116,8 +121,13 @@
       </div>
 
       <form class="gift-form" id="gift-form" novalidate>
+        <div class="mode-toggle form-mode" id="form-mode" role="group" aria-label="Кому подарить сертификат">
+          <button type="button" class="is-active" data-mode="friend">Подарить этот сертификат другу</button>
+          <button type="button" data-mode="self">Подарить сертификат себе</button>
+        </div>
+
         <div class="field-row">
-          <label class="field">
+          <label class="field" id="recipient-field">
             <span>Имя получателя</span>
             <input type="text" name="recipient" id="recipient" autocomplete="off" placeholder="Анна" required maxlength="60">
           </label>
@@ -127,9 +137,14 @@
           </label>
         </div>
 
-        <label class="field">
+        <label class="field" id="greeting-field">
           <span>Поздравление <em>необязательно, но делает подарок личным</em></span>
           <textarea name="greeting" id="greeting" rows="3" maxlength="220" placeholder="Пусть новый год начнётся с сильного сайта. С праздником!"></textarea>
+        </label>
+
+        <label class="field" id="self-note-field" hidden>
+          <span>Заметка для себя <em>необязательно</em></span>
+          <textarea name="selfNote" id="self-note" rows="3" maxlength="220" placeholder="Например: Запустить сайт до 1 февраля"></textarea>
         </label>
 
         <div class="field-row">
@@ -137,8 +152,8 @@
             <span>Ваша почта для чека и ссылки</span>
             <input type="email" name="email" id="email" autocomplete="email" placeholder="you@example.com" required>
           </label>
-          <label class="field">
-            <span>Напомнить <em>необязательно</em></span>
+          <label class="field" id="remind-field">
+            <span>Напомнить отправить <em>необязательно</em></span>
             <input type="date" name="remind" id="remind">
           </label>
         </div>

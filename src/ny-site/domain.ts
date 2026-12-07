@@ -34,6 +34,8 @@ export interface BaseOrder {
   buyerEmail: string;
   recipientName: string;
   greeting?: string;
+  isSelfGift: boolean;
+  selfNote?: string;
   packageCode: PackageCode;
   packageValueMinor: number;
   amountMinor: number;
@@ -52,8 +54,10 @@ export interface CreateBaseOrderInput {
   organizationId: string;
   buyerName: string;
   buyerEmail: string;
-  recipientName: string;
+  recipientName?: string;
   greeting?: string;
+  isSelfGift?: boolean;
+  selfNote?: string;
   packageCode: PackageCode;
   source?: string;
   remindAt?: string;
@@ -113,6 +117,8 @@ export interface CertificateView {
   organizationId: string;
   greeting?: string;
   buyerName: string;
+  isSelfGift: boolean;
+  selfNote?: string;
   project?: Project;
 }
 
@@ -200,6 +206,7 @@ export interface NewCertificateRecord {
   packageCode: PackageCode;
   packageValueMinor: number;
   recipientName: string;
+  isSelfGift: boolean;
   issuedAt: string;
   expiresAt: string;
   activationDeadline: string;

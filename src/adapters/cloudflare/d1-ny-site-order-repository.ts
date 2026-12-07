@@ -44,6 +44,8 @@ interface OrderRow {
   buyer_email: string;
   recipient_name: string | null;
   greeting: string | null;
+  is_self_gift: number;
+  self_note: string | null;
   package_code: string | null;
   package_value_minor: number;
   amount_minor: number;
@@ -135,6 +137,8 @@ interface CertificateViewRow extends CertificateRow {
   greeting: string | null;
   buyer_name: string;
   organization_id: string;
+  is_self_gift: number;
+  self_note: string | null;
 }
 
 interface CertificateRow {
@@ -173,10 +177,10 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
     const orderStatement = this.database.prepare(`
       INSERT INTO ny_site_orders (
         id, organization_id, kind, payer_type, buyer_name, buyer_email,
-        recipient_name, greeting, package_code, package_value_minor,
+        recipient_name, greeting, is_self_gift, self_note, package_code, package_value_minor,
         amount_minor, currency, status, source, terms_version, remind_at,
         created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       orderId,
       input.organizationId,
@@ -186,6 +190,8 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       input.buyerEmail,
       input.recipientName,
       input.greeting ?? null,
+      input.isSelfGift ? 1 : 0,
+      input.selfNote ?? null,
       input.packageCode,
       input.packageValueMinor,
       input.amountMinor,
@@ -218,6 +224,8 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       buyerEmail: input.buyerEmail,
       recipientName: input.recipientName,
       ...(input.greeting === undefined ? {} : { greeting: input.greeting }),
+      isSelfGift: input.isSelfGift,
+      ...(input.selfNote === undefined ? {} : { selfNote: input.selfNote }),
       packageCode: input.packageCode,
       packageValueMinor: input.packageValueMinor,
       amountMinor: input.amountMinor,
@@ -282,7 +290,7 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       "UPDATE ny_site_orders SET status = 'issued', updated_at = ? WHERE id = ? AND status = 'paid'",
     ).bind(input.updatedAt, input.orderId);
 
-    const reminders = ([3, 10, 30] as const).map((days) => this.reminderStatement(
+    const reminders = input.isSelfGift ? [] : ([3, 10, 30] as const).map((days) => this.reminderStatement(
       input.orderId,
       `buyer_day_${days}` as const,
       addDays(input.issuedAt, days),
@@ -315,7 +323,7 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
 
   async findCertificateViewByToken(token: string): Promise<CertificateView | null> {
     const row = await this.database.prepare(`
-      SELECT c.*, o.greeting, o.buyer_name, o.organization_id
+      SELECT c.*, o.greeting, o.buyer_name, o.organization_id, o.is_self_gift, o.self_note
       FROM ny_site_certificates c
       JOIN ny_site_orders o ON o.id = c.order_id
       WHERE c.public_token = ? LIMIT 1
@@ -327,7 +335,9 @@ export class D1NySiteOrderRepository implements NySiteOrderRepositoryPort {
       certificate,
       organizationId: row.organization_id,
       buyerName: row.buyer_name,
+      isSelfGift: row.is_self_gift === 1,
       ...(row.greeting === null ? {} : { greeting: row.greeting }),
+      ...(row.self_note === null ? {} : { selfNote: row.self_note }),
       ...(project === null ? {} : { project }),
     };
   }
@@ -898,6 +908,8 @@ function mapOrder(row: OrderRow): BaseOrder {
     buyerEmail: row.buyer_email,
     recipientName: row.recipient_name,
     ...(row.greeting === null ? {} : { greeting: row.greeting }),
+    isSelfGift: row.is_self_gift === 1,
+    ...(row.self_note === null ? {} : { selfNote: row.self_note }),
     packageCode: row.package_code as PackageCode,
     packageValueMinor: row.package_value_minor,
     amountMinor: row.amount_minor,

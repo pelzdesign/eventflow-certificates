@@ -71,6 +71,25 @@ test("base order uses server price for the selected package", async () => {
   assert.equal(order.payerType, "buyer");
 });
 
+test("self gift uses buyer as recipient and skips greeting/reminder", async () => {
+  const repository = new FakeRepository();
+  const order = await createBaseOrder({
+    organizationId: "org-1",
+    buyerName: "Аркадий",
+    buyerEmail: "buyer@example.com",
+    isSelfGift: true,
+    greeting: "Не должно сохраниться",
+    selfNote: "Запустить сайт до 1 февраля",
+    remindAt: "2027-01-10",
+    packageCode: "landing",
+  }, { repository, runtime });
+  assert.equal(order.isSelfGift, true);
+  assert.equal(order.recipientName, "Аркадий");
+  assert.equal(order.selfNote, "Запустить сайт до 1 февраля");
+  assert.equal(order.greeting, undefined);
+  assert.equal(order.remindAt, undefined);
+});
+
 test("invalid package, email and recipient are rejected", async () => {
   const repository = new FakeRepository();
   await assert.rejects(

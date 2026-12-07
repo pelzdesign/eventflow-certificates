@@ -134,6 +134,56 @@ a { color: inherit; }
   line-height: 1.6;
 }
 
+.mode-toggle {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 24px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.mode-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 9px 13px;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.mode-toggle button:hover { color: var(--ink); }
+
+.mode-toggle button.is-active {
+  background: var(--forest);
+  color: var(--paper);
+}
+
+.mode-note {
+  max-width: 38ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.form-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  margin: 0 0 22px;
+}
+
+.form-mode button { padding: 11px 10px; }
+
+.gift-form.is-self .field-row { grid-template-columns: 1fr; }
+
+.field[hidden] { display: none; }
+.ny-from[hidden] { display: none; }
+
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
@@ -955,6 +1005,8 @@ a { color: inherit; }
   .package { padding: 20px 18px; }
   .gift-form { padding: 18px; }
   .field-row { grid-template-columns: 1fr; gap: 0; }
+  .gift-form.is-self .field-row { grid-template-columns: 1fr; }
+  .form-mode { grid-template-columns: 1fr; }
   .form-summary { grid-template-columns: 1fr; }
   .form-summary div { grid-template-columns: 1fr; align-items: start; min-width: 0; }
   .form-summary b { white-space: normal; overflow-wrap: anywhere; }

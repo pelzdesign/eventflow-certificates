@@ -49,6 +49,20 @@ function applyCertificate(data) {
 
   setText("[data-recipient]", certificate.recipientName);
   setText("[data-sender]", data.buyerName);
+  const isSelfGift = data.isSelfGift === true;
+  const kicker = document.getElementById("gift-kicker");
+  const from = document.getElementById("gift-from");
+  const titleTail = document.getElementById("gift-title-tail");
+  if (isSelfGift) {
+    kicker.textContent = "Новогодний подарок для себя";
+    from.hidden = true;
+    titleTail.textContent = "вы это заслужили";
+  } else {
+    kicker.innerHTML = 'Новогодний подарок от <span data-sender></span>';
+    setText("[data-sender]", data.buyerName);
+    from.hidden = false;
+    titleTail.textContent = "вам письмо";
+  }
   setText("#package-title", PACKAGE_TITLES[packageCode] ?? packageCode);
   setText("#package-lead", PACKAGE_TITLES[packageCode] ?? packageCode);
   setText("#package-value", money(certificate.packageValueMinor));
@@ -58,7 +72,9 @@ function applyCertificate(data) {
   setText("#activation-code", certificate.code);
 
   const greeting = document.getElementById("greeting");
-  greeting.textContent = data.greeting || `Пусть новый год начнётся с сильного сайта. С праздником!`;
+  greeting.textContent = isSelfGift
+    ? "Иногда лучший подарок — это шаг вперёд для своего дела."
+    : data.greeting || `Пусть новый год начнётся с сильного сайта. С праздником!`;
 
   const html = items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
   document.getElementById("package-list").innerHTML = html;
@@ -80,7 +96,9 @@ function applyCertificate(data) {
     activate.textContent = "Сертификат уже активирован";
   }
 
-  document.title = `${certificate.recipientName}, вам подарок — ПельцДизайн`;
+  document.title = isSelfGift
+    ? `${certificate.recipientName}, подарок для себя — ПельцДизайн`
+    : `${certificate.recipientName}, вам подарок — ПельцДизайн`;
 }
 
 async function loadCertificate() {

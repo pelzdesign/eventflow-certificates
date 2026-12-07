@@ -15,6 +15,7 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
         packageCode: certificate.packageCode,
         packageValueMinor: certificate.packageValueMinor,
         recipientName: certificate.recipientName,
+        isSelfGift: view.isSelfGift,
         status: certificate.status,
         caseConsent: certificate.caseConsent,
         channel: certificate.channel ?? null,
@@ -25,6 +26,8 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
       },
       greeting: view.greeting ?? null,
       buyerName: view.buyerName,
+      isSelfGift: view.isSelfGift,
+      selfNote: view.selfNote ?? null,
       project: view.project ? {
         status: view.project.status,
         effectivePackageCode: view.project.effectivePackageCode,

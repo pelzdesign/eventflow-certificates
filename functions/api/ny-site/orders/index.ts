@@ -23,16 +23,20 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   if (!isPackageCode(body.packageCode)) return jsonResponse({ error: "INVALID_PACKAGE_CODE" }, 400);
 
   try {
+    const isSelfGift = body.isSelfGift === true;
     const input: CreateBaseOrderInput = {
       organizationId,
       buyerName: stringField(body, "buyerName"),
       buyerEmail: stringField(body, "buyerEmail"),
-      recipientName: stringField(body, "recipientName"),
+      isSelfGift,
       packageCode: body.packageCode,
       termsVersion: currentOfferVersion(),
     };
+    if (!isSelfGift) input.recipientName = stringField(body, "recipientName");
     const greeting = optionalString(body, "greeting");
     if (greeting !== undefined) input.greeting = greeting;
+    const selfNote = optionalString(body, "selfNote");
+    if (selfNote !== undefined) input.selfNote = selfNote;
     const source = optionalString(body, "source");
     if (source !== undefined) input.source = source;
     const remindAt = optionalString(body, "remindAt");
@@ -51,6 +55,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
         amountMinor: order.amountMinor,
         currency: order.currency,
         recipientName: order.recipientName,
+        isSelfGift: order.isSelfGift,
         createdAt: order.createdAt,
       },
       payment: { status: "not_configured" },
