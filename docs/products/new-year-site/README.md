@@ -13,6 +13,7 @@
 | [content.md](./content.md) | Все текстовые блоки и ключи для редизайна |
 | [design-brief.md](./design-brief.md) | Направление, материалы, форматы, фотореалистичная подача |
 | [image-plan.md](./image-plan.md) | Все места под изображения и промпты для Nano Banana Pro |
+| [digital-concept.md](./digital-concept.md) | Минималистичный digital-концепт «2027 загружается» и знак-дуга |
 
 ## Прототип
 
