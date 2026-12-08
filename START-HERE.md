@@ -52,7 +52,7 @@
 - ручная отметка оплаты в админке;
 - выпуск сертификата;
 - страница подарка и активация;
-- микро-анкета, согласие на кейс, выбор канала;
+- микро-анкета и выбор канала; запрос согласия на кейс при активации пока есть в текущем preview-коде, но по утверждённой модели должен быть удалён и перенесён на этап после завершения проекта;
 - PDF с QR (демо-дизайн);
 - админка: заказы, проекты, очередь, возвраты, напоминания, кейсы.
 
@@ -80,6 +80,7 @@
 - 10 сертификатов: 4 визитки, по 2 лендинга, сайта и каталога;
 - 90 дней приоритетной активации, 12 месяцев для обращения за активацией;
 - истечение срока не означает автоматического сгорания денег;
+- истечение срока не означает автоматического сгорания денег;
 - кейс добровольный и не влияет на скидку.
 
 ## 7. Документы продукта
@@ -90,8 +91,10 @@
 2. [README продукта](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/README.md)
 3. [product.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/product.md) — пакеты, очередь, путь, статусы
 4. [logic.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/logic.md) — правила, деньги, кейс, сроки
-5. [offer.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/offer.md) — оферта
-6. [data-model.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/data-model.md) — таблицы и переходы
+5. [offer.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/offer.md) — рабочая редакция оферты 1.1
+6. [privacy-policy.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/privacy-policy.md) — проект политики персональных данных
+7. [legal-review.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/legal-review.md) — блокеры до production
+8. [data-model.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/data-model.md) — таблицы и переходы
 7. [content.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/content.md) — все тексты
 8. [storyboard.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/storyboard.md) — раскадровка
 9. [implementation-status.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/implementation-status.md) — что из финальных текстов уже внедрено

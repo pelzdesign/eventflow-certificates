@@ -223,7 +223,7 @@ ny_site_certificates 1 ─── N ny_site_events
 | `certificate_id` | TEXT | FK → certificates.id, NULL | Если согласие получателя |
 | `project_id` | TEXT | FK → projects.id, NULL | Если по проекту |
 | `actor_role` | TEXT | CHECK: `buyer`, `recipient` | Кто принял |
-| `document_code` | TEXT | CHECK: `offer`, `privacy`, `case_open`, `case_anonymous` | Документ |
+| `document_code` | TEXT | CHECK: `offer`, `personal_data_consent`, `case_open`, `case_anonymous` | Документ или отдельное согласие; отметка об ознакомлении с Политикой не является согласием |
 | `document_version` | TEXT | NOT NULL | Версия |
 | `document_hash` | TEXT | NULL | Хэш текста |
 | `accepted_at` | TEXT | NOT NULL | Когда |
@@ -233,7 +233,8 @@ ny_site_certificates 1 ─── N ny_site_events
 
 - Ровно один из `order_id`, `certificate_id`, `project_id` заполнен.
 - `document_version` обязателен.
-- Согласие на кейс хранится отдельной записью, не только полем.
+- Согласие на кейс хранится отдельной записью, не только полем, и создаётся после завершения проекта.
+- Если отдельное согласие на обработку персональных данных требуется и используется как правовое основание, оно фиксируется отдельно от акцепта оферты.
 
 ### 3.8. `ny_site_reminders`
 
@@ -254,6 +255,7 @@ ny_site_certificates 1 ─── N ny_site_events
 - Уникальная пара `(order_id, kind)`.
 - Напоминания создаются только для неактивированного сертификата.
 - Получателю не отправляются.
+- Архив напоминаний не означает прекращения обязательств по сертификату.
 
 ### 3.9. `ny_site_audit_log`
 
