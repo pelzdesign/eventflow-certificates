@@ -96,7 +96,8 @@
 7. [legal-review.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/legal-review.md) — блокеры до production
 8. [data-model.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/data-model.md) — таблицы и переходы
 7. [content.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/content.md) — все тексты
-8. [storyboard.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/storyboard.md) — раскадровка
+8. [data-processing-order-template.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/data-processing-order-template.md) — шаблон поручения на обработку данных посетителей сайта
+9. [storyboard.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/storyboard.md) — раскадровка
 9. [implementation-status.md](https://github.com/pelzdesign/eventflow-certificates/blob/feat/new-year-site-certificate-prototype/docs/products/new-year-site/implementation-status.md) — что из финальных текстов уже внедрено
 
 Дизайн:
