@@ -77,3 +77,20 @@ Preview использует Cloudflare Pages и Cloudflare D1. В wrangler.toml
 - [ ] Разделить принятие оферты и согласие на обработку персональных данных.
 - [ ] Не использовать реальные персональные данные в preview до завершения проверки.
 - [ ] Проверить покупку, активацию, передачу результата и возврат на тестовых данных.
+
+## 8. Нормативные и технические источники
+
+- ГК РФ, статья 15 — убытки: https://www.consultant.ru/document/cons_doc_LAW_5142/4734407fbf4d5eec5306840f8b75b994e5d57090/
+- ГК РФ, статья 406 — просрочка кредитора: https://www.consultant.ru/document/cons_doc_LAW_5142/79e1f42521037aca13f30451e669c989b705cea8/
+- ГК РФ, статья 782 — односторонний отказ от договора услуг: https://www.consultant.ru/document/cons_doc_LAW_5142/ 
+- Закон о защите прав потребителей, статья 32: https://www.consultant.ru/document/cons_doc_LAW_305/758e2cfdf136a621c8f66dcb3372b772c7b5e6e8/
+- ГК РФ, статья 1288 — авторский заказ: https://www.consultant.ru/document/cons_doc_LAW_64629/8729a73d82e444f858aa833f74191fd5de2f508d/
+- ГК РФ, статья 1296 — произведения, созданные по заказу: https://www.consultant.ru/document/cons_doc_LAW_64629/e1a2a66199f94c314b8613a44d2abbad7203f7ee/
+- ГК РФ, статья 1235 — лицензионный договор: https://www.consultant.ru/document/cons_doc_LAW_64629/640cbca01ece35bc535ffe5e6d96b7988d2daf6b/
+- 152-ФЗ, статья 6 — условия обработки и поручение: https://www.consultant.ru/document/cons_doc_LAW_61801/315f051396c88f1e4f827ba3f2ae313d999a1873/
+- 152-ФЗ, статья 9 — отдельное оформление согласия: https://mintrud.gov.ru/docs/laws/130
+- 152-ФЗ, статья 18 — локализация: https://www.consultant.ru/document/cons_doc_LAW_61801/cbf4e15b7c330f9372e876cdf2bc928bad7950ef/
+- 152-ФЗ, статья 22 — уведомление оператора: https://www.consultant.ru/document/cons_doc_LAW_61801/d996966e22e1320c9de1ab82d9f6be12c3d9d765/
+- Cloudflare D1: data location and supported jurisdictions: https://developers.cloudflare.com/d1/configuration/data-location/ and https://developers.cloudflare.com/api/resources/d1/subresources/database/methods/create/
+
+Ссылки отражают источники, использованные при подготовке рабочего проекта. Перед публикацией нужно проверить редакции норм, вступившие в силу на дату акцепта оферты, и получить юридическое заключение по фактической схеме работы.
