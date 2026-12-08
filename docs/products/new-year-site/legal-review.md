@@ -82,7 +82,7 @@ Preview использует Cloudflare Pages и Cloudflare D1. В wrangler.toml
 
 - ГК РФ, статья 15 — убытки: https://www.consultant.ru/document/cons_doc_LAW_5142/4734407fbf4d5eec5306840f8b75b994e5d57090/
 - ГК РФ, статья 406 — просрочка кредитора: https://www.consultant.ru/document/cons_doc_LAW_5142/79e1f42521037aca13f30451e669c989b705cea8/
-- ГК РФ, статья 782 — односторонний отказ от договора услуг: https://www.consultant.ru/document/cons_doc_LAW_5142/ 
+- ГК РФ, статья 782 — односторонний отказ от договора услуг: https://www.consultant.ru/document/cons_doc_LAW_9027/e21d6a868cf614117afa2f93877215e487cd4aee/
 - Закон о защите прав потребителей, статья 32: https://www.consultant.ru/document/cons_doc_LAW_305/758e2cfdf136a621c8f66dcb3372b772c7b5e6e8/
 - ГК РФ, статья 1288 — авторский заказ: https://www.consultant.ru/document/cons_doc_LAW_64629/8729a73d82e444f858aa833f74191fd5de2f508d/
 - ГК РФ, статья 1296 — произведения, созданные по заказу: https://www.consultant.ru/document/cons_doc_LAW_64629/e1a2a66199f94c314b8613a44d2abbad7203f7ee/
