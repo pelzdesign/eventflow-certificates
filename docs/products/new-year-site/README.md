@@ -42,6 +42,7 @@
 | [offer.md](./offer.md) | Рабочая редакция оферты 1.1: услуги, сроки, права, возвраты, персональные данные |
 | [privacy-policy.md](./privacy-policy.md) | Проект отдельной публичной политики обработки персональных данных |
 | [legal-review.md](./legal-review.md) | Юридические и технические блокеры до production |
+| [data-processing-order-template.md](./data-processing-order-template.md) | Черновой шаблон поручения на обработку данных посетителей сайта по заданию оператора |
 | [data-model.md](./data-model.md) | Таблицы, связи, ограничения, переходы |
 | [content.md](./content.md) | Все текстовые блоки и ключи |
 | [storyboard.md](./storyboard.md) | Раскадровка: промо, лендинг, покупка, подарок |
